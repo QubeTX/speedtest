@@ -71,14 +71,14 @@ const Digits = memo(function Digits({ text, places }: { text: string; places: nu
   if (!/^[0-9.\-]+$/.test(text)) return <span className="missing">{text}</span>;
   const [whole, fraction = ''] = instrumentText(text).split('.');
   const width = places * 34 + 8 + 2 * 34;
-  const cells = (part: string) =>
+  const cells = (part: string, litOpacity = 1) =>
     [...part].map((digit, i) => (
       <g key={i} transform={`translate(${i * 34} 0)`}>
         {strokes.map((path, j) => (
           <path
             key={path}
             d={path}
-            opacity={(digit === ' ' ? '' : (pins[+digit] ?? 'g')).includes('abcdefg'[j]) ? 1 : 0.047}
+            opacity={(digit === ' ' ? '' : (pins[+digit] ?? 'g')).includes('abcdefg'[j]) ? litOpacity : 0.047}
           />
         ))}
       </g>
@@ -91,7 +91,8 @@ const Digits = memo(function Digits({ text, places }: { text: string; places: nu
       <g transform={`translate(0 ${27 * (1 - left)}) scale(${left})`}>{cells(whole.padStart(places))}</g>
       <circle cx={places * 34 + 1} cy="50.5" r="2.8" opacity={fraction ? 1 : 0.047} />
       <g transform={`translate(${places * 34 + 8} ${27 * (1 - right)}) scale(${right})`}>
-        {cells(fraction.padEnd(2))}
+        {/* Reduce only the lit segments so the unlit glass stays uniform. */}
+        {cells(fraction.padEnd(2), 0.78)}
       </g>
     </svg>
   );
