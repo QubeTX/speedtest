@@ -1,0 +1,45 @@
+{
+  "version": "Methodology 6.0",
+  "title": "How SpeedQX measures your connection",
+  "lead": "Each reading describes what this device can do over the paths tested. Open Advanced to see which measurements contributed.",
+  "sections": [
+    {
+      "title": "Download and upload",
+      "paragraphs": [
+        "We skip the first two seconds of each transfer, then count delivered data over actual time. Stalls count. Each direction needs at least four usable seconds. For uploads we use successful requests to a supported receiver or the receiver’s own byte reports.",
+        "Each qualifying network gets an equal share of the result. A network tested more than once contributes its total measured data divided by its measured time. Extra confirmation attempts and the single stream diagnostic do not affect the average."
+      ]
+    },
+    {
+      "title": "Ping and jitter",
+      "paragraphs": [
+        "Ping averages median web request times on warmed connections. Jitter measures how far slower responses sit above the median on each route, using its 95th percentile. We average those differences across eligible routes. Ping needs five successful samples per route and jitter needs twenty.",
+        "Advanced compares the same references at rest and during each transfer direction. These times include browser and server work. Failed web requests cannot tell us packet loss."
+      ]
+    },
+    {
+      "title": "Which services are involved?",
+      "paragraphs": [
+        "Cloudflare and LibreSpeed on Clouvider supply web measurements. With permission, M-Lab MSAK can provide a second speed measurement in Quick. M-Lab publishes IP addresses and results. Declining skips all M-Lab discovery and transfers.",
+        "Deep can also use CacheFly, Vultr and Netflix for downloads and M-Lab NDT7 as a separate single stream check with permission. Each service you contact can see your public IP address. Provider availability and browser support may vary."
+      ]
+    },
+    {
+      "title": "Quick and Deep",
+      "paragraphs": [
+        "Quick targets about a minute and stops by 90 seconds. Deep reverses the order for a second round and can extend to check unstable results. It normally takes a few minutes, with a ten-minute safety limit.",
+        "The default data budgets are 5 GB for Quick and 20 GB for Deep. Protocol overhead and arriving socket data can add to these amounts. Upload data handed to the browser counts toward the budget even if the server has yet to confirm it. Smaller limits may leave some measurements incomplete."
+      ]
+    },
+    {
+      "title": "Understanding Advanced",
+      "paragraphs": [
+        "We check repeatable speeds using separate transfers on the same route. Two rates within 10% of the larger rate confirm the lower one. If an extra check is needed, three passes can confirm their median when two agree. A different network may lead in each direction.",
+        "Missing readings mean insufficient evidence. A measured zero means an established transfer stalled. Stopping, hiding the page or changing networks ends the run and keeps usable readings."
+      ]
+    }
+  ],
+  "links": [
+    { "title": "M-Lab measurement and data policy", "url": "https://www.measurementlab.net/tests/ndt/" }
+  ]
+}

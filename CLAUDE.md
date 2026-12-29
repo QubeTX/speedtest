@@ -1,6 +1,16 @@
 # QubeTX Speed Test — Project Guide
 
-## Overview
+## Run the Blood benchmark
+
+When asked to **run the Blood benchmark**, follow [the benchmark guide](scripts/blood-benchmark/README.md) and run `npm run benchmark:blood` from the repository root. Use Node 24 and `npm ci` first if dependencies are missing or stale. The command checks the latest official Blood release, installs verified tools in isolation and compares the pinned baseline and current release with TypeScript in three browser engines.
+
+Review the release notes, changelog and migration guide for relevant changes. Check numerical parity and cold, warm and computation timings for Quick, Deep and resampling. Preserve the new dated [evidence](evidence/v6/blood), report failures and state whether an actual production change is justified. Keep prior runs, the baseline pin and system tools intact. Benchmarking alone does not authorize a product migration or deployment.
+
+## Browser candidate
+
+Read [the v6 method](docs/METHODOLOGY-v6.md) and [evidence](evidence/v6/README.md) for this branch. Check `result.v6` first. Keep nullable sustained rates, ping and jitter separate from the numeric legacy aliases. Retain opt-in M-Lab discovery and use synthetic or loopback traffic for routine checks. The versioned implementation lives in `src/services/v6`. Run `npm test`, `npm run test:field`, `npm run validate:math`, `npm run build` and `npm audit --audit-level=high`.
+
+## Established v5 architecture
 
 SpeedQX Methodology v5 uses monotonic payload counters, explicit bounded warm-up, sustained bytes/time, repeatable ceilings and a median of qualifying Cloudflare/MSAK primary networks. Quick (90 seconds) is the default; Deep repeats/extends primary measurements and adds supplementary sources. NDT7 is a separate single-stream measurement. The website owns the canonical TypeScript acquisition, measurement contract, guide and cassette geometry, generated into a pinned Expo copy. Rust is independently verified with complete trace replay.
 ## Dev Commands

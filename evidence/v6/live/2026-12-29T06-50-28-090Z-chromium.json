@@ -1,0 +1,230 @@
+{
+  "date": "2026-12-29T06:50:28.090Z",
+  "engine": "chromium",
+  "version": "153.0.8010.12",
+  "profile": "fast",
+  "consent": false,
+  "limit": 500000000,
+  "kind": "Uncontrolled reachability check only",
+  "method": "6.0",
+  "jobs": [
+    {
+      "provider": "cloudflare",
+      "direction": "download",
+      "pass": 1,
+      "purpose": "base",
+      "durationMs": 10000,
+      "traceIndex": 0
+    },
+    {
+      "provider": "cloudflare",
+      "direction": "upload",
+      "pass": 1,
+      "purpose": "base",
+      "durationMs": 10000,
+      "traceIndex": 1
+    },
+    {
+      "provider": "librespeed",
+      "direction": "download",
+      "pass": 1,
+      "purpose": "base",
+      "durationMs": 10000,
+      "traceIndex": 2,
+      "reason": "Insufficient time after warm-up"
+    },
+    {
+      "provider": "librespeed",
+      "direction": "upload",
+      "pass": 1,
+      "purpose": "base",
+      "durationMs": 10000,
+      "traceIndex": 3,
+      "reason": "Insufficient time after warm-up"
+    }
+  ],
+  "download": {
+    "sustainedMbps": 263.3574016832354,
+    "ceilingMbps": null,
+    "fastest": null,
+    "contributors": [
+      {
+        "network": "Cloudflare",
+        "provider": "cloudflare",
+        "weight": 1,
+        "mbps": 263.3574016832354,
+        "passes": [
+          263.3574016832354
+        ],
+        "variation": null
+      }
+    ],
+    "tied": [],
+    "qualification": "measured",
+    "measuredMs": 8002.099999964237,
+    "measuredBytes": 263426533,
+    "samples": 16,
+    "repeatability": null,
+    "warnings": [
+      "librespeed: Insufficient time after warm-up",
+      "One network measured"
+    ]
+  },
+  "upload": {
+    "sustainedMbps": 107.11917593771648,
+    "ceilingMbps": null,
+    "fastest": null,
+    "contributors": [
+      {
+        "network": "Cloudflare",
+        "provider": "cloudflare",
+        "weight": 1,
+        "mbps": 107.11917593771648,
+        "passes": [
+          107.11917593771648
+        ],
+        "variation": null
+      }
+    ],
+    "tied": [],
+    "qualification": "measured",
+    "measuredMs": 7999.400000035763,
+    "measuredBytes": 107111142,
+    "samples": 16,
+    "repeatability": null,
+    "warnings": [
+      "librespeed: Insufficient time after warm-up",
+      "One network measured"
+    ]
+  },
+  "latency": {
+    "references": [
+      {
+        "reference": "speed.cloudflare.com",
+        "idle": {
+          "count": 20,
+          "median": 38.150000005960464,
+          "jitter": 253.3450000047684,
+          "failed": 0,
+          "attempted": 20
+        },
+        "download": {
+          "count": 16,
+          "median": 86.90000003576279,
+          "jitter": null,
+          "failed": 0,
+          "attempted": 16
+        },
+        "upload": {
+          "count": 12,
+          "median": 139.34999999403954,
+          "jitter": null,
+          "failed": 0,
+          "attempted": 12
+        }
+      },
+      {
+        "reference": "nyc.speedtest.clouvider.net",
+        "idle": {
+          "count": 20,
+          "median": 47.29999998211861,
+          "jitter": 315.48500003814723,
+          "failed": 0,
+          "attempted": 20
+        },
+        "download": {
+          "count": 13,
+          "median": 108.29999995231628,
+          "jitter": null,
+          "failed": 0,
+          "attempted": 13
+        },
+        "upload": {
+          "count": 11,
+          "median": 212.5999999642372,
+          "jitter": null,
+          "failed": 0,
+          "attempted": 11
+        }
+      }
+    ],
+    "ping": 42.724999994039536,
+    "jitter": 284.4150000214578,
+    "download": {
+      "ms": 97.59999999403954,
+      "delta": 54.875,
+      "references": [
+        "speed.cloudflare.com",
+        "nyc.speedtest.clouvider.net"
+      ]
+    },
+    "upload": {
+      "ms": 175.97499997913837,
+      "delta": 133.24999998509884,
+      "references": [
+        "speed.cloudflare.com",
+        "nyc.speedtest.clouvider.net"
+      ]
+    },
+    "failures": 0,
+    "attempts": 92
+  },
+  "elapsedMs": 29758.899999976158,
+  "stopReason": "byte-limit",
+  "budgetBytes": 500000000,
+  "bytesTransferred": 495775761,
+  "traces": [
+    {
+      "provider": "cloudflare",
+      "pass": 1,
+      "direction": "download",
+      "streams": 2,
+      "protocol": "http/1.1",
+      "confirmedLanes": 2,
+      "accounting": "received",
+      "stopReason": "complete",
+      "maxGapMs": 502.80000001192093,
+      "offeredBytes": 0
+    },
+    {
+      "provider": "cloudflare",
+      "pass": 1,
+      "direction": "upload",
+      "streams": 2,
+      "confirmedLanes": 2,
+      "accounting": "completed-request",
+      "stopReason": "complete",
+      "maxGapMs": 600.5,
+      "offeredBytes": 130645045
+    },
+    {
+      "provider": "librespeed",
+      "pass": 1,
+      "direction": "download",
+      "streams": 2,
+      "confirmedLanes": 2,
+      "accounting": "received",
+      "stopReason": "complete",
+      "maxGapMs": 500.80000001192093,
+      "offeredBytes": 0
+    },
+    {
+      "provider": "librespeed",
+      "pass": 1,
+      "direction": "upload",
+      "streams": 2,
+      "confirmedLanes": 2,
+      "accounting": "completed-request",
+      "stopReason": "byte-limit",
+      "maxGapMs": 501.9000000357628,
+      "offeredBytes": 810369
+    }
+  ],
+  "warnings": [
+    "M-Lab omitted without consent",
+    "download: librespeed: Insufficient time after warm-up",
+    "download: One network measured",
+    "upload: librespeed: Insufficient time after warm-up",
+    "upload: One network measured"
+  ]
+}

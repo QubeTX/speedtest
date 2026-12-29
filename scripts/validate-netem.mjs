@@ -34,11 +34,30 @@ page.on('pageerror', e => errors.push(e.message));
 try {
   for (const scenario of cases.filter(c => !process.env.NETEM_CASES || process.env.NETEM_CASES.split(',').includes(c.name))) for (let repetition = 0; repetition < Number(process.env.NETEM_REPEATS ?? 3); repetition++) {
     shape(scenario);
-    for (const direction of ['download', 'upload']) for (const surface of (repetition % 2 ? ['rust', 'browser'] : ['browser', 'rust'])) {
+    for (const direction of ['download', 'upload']) for (const surface of (repetition % 2 ? ['rust', 'browser', 'browser-v6'] : ['browser-v6', 'browser', 'rust'])) {
       const run = `${scenario.name}-${repetition}-${direction}-${surface}`;
       const endpoint = `http://192.0.2.2:8800/test?run=${run}`;
       let output;
-      if (surface === 'browser') output = await page.evaluate(async ({ endpoint, direction }) => {
+      if (surface === 'browser-v6') output = await page.evaluate(async ({endpoint,direction}) => {
+        const { RunBudget } = await import('/src/services/acquisition-v5.ts');
+        const { collect, Allowance, makePayload } = await import('/src/services/v6/collect.ts');
+        const { measure } = await import('/src/services/v6/score.ts');
+        const budget = new RunBudget(500_000_000, 90_000);
+        try {
+          const data = makePayload(8_000_000);
+          const probe = new URL(endpoint);
+          probe.searchParams.set('bytes','0');
+          probe.searchParams.set('run','warmup');
+          const before = performance.now();
+          await (await fetch(probe)).arrayBuffer();
+          const delay = performance.now()-before;
+          const startedAt = performance.timeOrigin + performance.now();
+          const trace = await collect({provider:'cloudflare',direction,pass:1,purpose:'base',durationMs:10000},
+            {machine:'netem',download:endpoint,upload:endpoint},new Allowance(budget,budget.limit),()=>{},delay,data);
+          return {trace, startedAt, delay, estimate:{sustainedMbps:measure(trace).mbps}, budgetBytes:budget.used};
+        } finally { budget.dispose() }
+      }, {endpoint,direction});
+      else if (surface === 'browser') output = await page.evaluate(async ({ endpoint, direction }) => {
         const { RunBudget, httpTransfer } = await import('/src/services/acquisition-v5.ts');
         const { estimateTrace } = await import('/src/services/measurement-v5.ts');
         const budget = new RunBudget(500_000_000, 90_000), startedAt = performance.timeOrigin + performance.now();
@@ -59,9 +78,9 @@ try {
         if (trace.direction === 'upload') samples = samples.sort((a, b) => b - a).slice(0, Math.ceil(samples.length / 2));
         return modifiedTrimean(filterOutliersIQR(samples));
       }, output.trace);
-      outcomes.push({ kind: 'v5-acquisition', scenario, repetition, direction, surface, v4EstimatorMbps, serverTrace: records, qdiscs: qdiscs(), ...output });
-      console.log(`${scenario.name} #${repetition} ${surface} ${direction}: v5 ${output.estimate.sustainedMbps}, v4 replay ${v4EstimatorMbps}`);
-      if (surface === 'browser') {
+      outcomes.push({ kind: surface === 'browser-v6' ? 'v6-acquisition' : 'v5-acquisition', scenario, repetition, direction, surface, v4EstimatorMbps, serverTrace: records, qdiscs: qdiscs(), ...output });
+      console.log(`${scenario.name} #${repetition} ${surface} ${direction}: measured ${output.estimate.sustainedMbps}, v4 replay ${v4EstimatorMbps}`);
+      if (surface !== 'rust') {
         // Match the standalone Rust invocation: a fresh client connection pool
         // for each directional transfer, with identical bounded warm-up. Reusing
         // browser TCP connections would silently give it different initial state.
@@ -100,6 +119,6 @@ try {
   }
   assert.equal(errors.length, 0, errors.join('\n'));
 } finally {
-  await browser.close(); await mkdir('evidence/v5', { recursive: true });
-  await writeFile('evidence/v5/netem.json', JSON.stringify({ capturedAt: new Date().toISOString(), clientLifecycle: 'Fresh browser context and standalone Rust client per directional transfer; identical 2s warm-up. Three order-alternating repetitions by default.', websiteRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), rustBuildProfile: process.env.SPEEDQX_BUILD_PROFILE ?? 'unspecified', browser: browser.version(), kind: 'Isolated Linux receiver-ingress netem', topology: 'Two namespaces joined by a veth pair, no default routes. Netem on IFB at each receiver ingress; segmentation/offload disabled.', limitations: 'Configured rates include TCP/IP overhead and are not expected application throughput. Random loss and shared hosted CPUs affect paired repeatability. Server writes/receipts are diagnostic traces, not timestamp-exact delivered payload truth under queuing and acknowledgement delay. These comparisons extend loss/latency coverage without establishing absolute accuracy or physical-device acceptance. Original v4 uses its own schedule; zero with failed/missing provider output means unavailable.', outcomes, errors }, null, 2) + '\n');
+  await browser.close(); await mkdir('evidence/v6', { recursive: true });
+  await writeFile('evidence/v6/netem.json', JSON.stringify({ capturedAt: new Date().toISOString(), clientLifecycle: 'Fresh browser context and standalone Rust client per directional transfer. Browser v6 includes a timing probe before transfer. identical 2s warm-up. Three order-alternating repetitions by default.', websiteRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), rustBuildProfile: process.env.SPEEDQX_BUILD_PROFILE ?? 'unspecified', browser: browser.version(), kind: 'Isolated Linux receiver-ingress netem', topology: 'Two namespaces joined by a veth pair, no default routes. Netem on IFB at each receiver ingress; segmentation/offload disabled.', limitations: 'Configured rates include TCP/IP overhead and are not expected application throughput. Random loss and shared hosted CPUs affect paired repeatability. Server writes/receipts are diagnostic traces, not timestamp-exact delivered payload truth under queuing and acknowledgement delay. These comparisons extend loss/latency coverage without establishing absolute accuracy or physical-device acceptance. Original v4 uses its own schedule; zero with failed/missing provider output means unavailable.', outcomes, errors }, null, 2) + '\n');
 }

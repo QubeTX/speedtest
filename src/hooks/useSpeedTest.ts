@@ -9,6 +9,7 @@ import type { SpeedTestProvider as IProvider, StabilityMetric } from '../types/s
 import { runDnsCheck } from '../services/dns-check';
 import { fetchNetworkMetadata } from '../services/network-metadata';
 import { coefficientOfVariation } from '../services/statistics';
+import { formatV6Result } from '../services/v6/report';
 import { formatV5Result } from '../services/result-v5-text';
 
 /** Which provider (of how many) the run is currently measuring — drives the
@@ -36,6 +37,11 @@ export function useSpeedTest(settings: Settings, onComplete?: (result: SpeedTest
   const lastProfileRef = useRef<TestProfile>(settings.testProfile);
   const runRef = useRef(0);
   const runningRef = useRef(false);
+  const consentRef = useRef(settings.dataPolicyAccepted === true);
+  useEffect(() => {
+    if (consentRef.current && settings.dataPolicyAccepted !== true) providerRef.current?.stop();
+    consentRef.current = settings.dataPolicyAccepted === true;
+  }, [settings.dataPolicyAccepted]);
   useEffect(() => () => { runRef.current++; runningRef.current = false; providerRef.current?.stop(); abortRef.current?.abort(); }, []);
 
   // Auxiliary diagnostics run only after a completed measurement. Their HTTP
@@ -61,7 +67,7 @@ export function useSpeedTest(settings: Settings, onComplete?: (result: SpeedTest
     // FAST vs FULL: an explicit deck action wins; otherwise the stored default.
     const profile: TestProfile = profileOverride ?? settings.testProfile;
     lastProfileRef.current = profile;
-    const consent = settings.dataPolicyAccepted;
+    const consent = settings.dataPolicyAccepted === true;
 
     // Screen wake lock for the duration of the run: a phone screen locking
     // mid-test makes the browser throttle every transfer, poisoning all
@@ -102,7 +108,7 @@ export function useSpeedTest(settings: Settings, onComplete?: (result: SpeedTest
     setProviderStep(null);
     setProgress({ ...initialProgress(), phase: 'discovering' });
 
-    const provider = createProvider(effectiveMode, { profile, consent, maxBytes: settings.maxBytes });
+    const provider = createProvider(effectiveMode, { profile, consent, consentActive: () => consentRef.current, maxBytes: settings.maxBytes });
     providerRef.current = provider;
     const abortController = new AbortController();
     abortRef.current = abortController;
@@ -117,7 +123,9 @@ export function useSpeedTest(settings: Settings, onComplete?: (result: SpeedTest
       const label = p.currentProvider ?? '';
       const isTransition = label.toLowerCase().startsWith('switching');
       const isRealProvider = !!label && !isTransition && label !== 'Latency Engine';
-      if (isRealProvider && label !== lastProviderLabel) {
+      if (p.step) {
+        setProviderStep({ index: p.step.index, count: p.step.count, label });
+      } else if (isRealProvider && label !== lastProviderLabel) {
         lastProviderLabel = label;
         seenProviders += 1;
         setProviderStep({ index: Math.min(seenProviders, planCount), count: planCount, label });
@@ -162,8 +170,8 @@ export function useSpeedTest(settings: Settings, onComplete?: (result: SpeedTest
         phase: 'complete',
         downloadSpeed: testResult.measurement?.download.sustainedMbps ?? null,
         uploadSpeed: testResult.measurement?.upload.sustainedMbps ?? null,
-        ping: testResult.latencyStats?.p50 ?? null,
-        jitter: testResult.latencyStats?.pdv ?? null,
+        ping: testResult.v6?.latency.ping ?? testResult.latencyStats?.p50 ?? null,
+        jitter: testResult.v6?.latency.jitter ?? testResult.latencyStats?.pdv ?? null,
         downloadProgress: 100,
         uploadProgress: 100,
       }));
@@ -219,6 +227,7 @@ function formatResultSummary(
   dns: DnsCheckResult | null,
   metadata: NetworkMetadata | null,
 ): string {
+  if (r.v6) return formatV6Result(r);
   if (r.measurement) return formatV5Result(r);
   const lines: string[] = [];
   const ver = r.methodologyVersion ? ` (methodology ${r.methodologyVersion})` : '';

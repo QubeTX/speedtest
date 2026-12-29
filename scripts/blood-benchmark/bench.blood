@@ -1,0 +1,67 @@
+// Isolated numerical benchmark. The host provides packed columns of valid
+// byte increments and elapsed times, plus one unsorted latency column per path.
+namespace sqbench
+
+fn percentile(a: [f64], start: u64, n: u64, p: f64) -> f64 {
+    let pos = (n - 1).to_f64() * p
+    let lo = pos.to_u64()
+    let hi = if lo + 1 < n { lo + 1 } else { lo }
+    a[start + lo] + (pos - lo.to_f64()) * (a[start + hi] - a[start + lo])
+}
+
+@export("compute")
+pub fn compute(mut a: [f64], rows: u32, cols: u32, draws: u32, mut out: [f64]) {
+    let n = cols.to_u64()
+    let groups = rows.to_u64()
+    let stride = groups * n
+    let speed: f64 = 0.0
+    let ping: f64 = 0.0
+    let jitter: f64 = 0.0
+    let variance: f64 = 0.0
+    let seed: u64 = 41
+    for row in 0..groups {
+        let k = row * n
+        let lat = stride * 2 + k
+        let bytes: f64 = 0.0
+        let elapsed: f64 = 0.0
+        for i in 0..n {
+            bytes += a[k + i]
+            elapsed += a[stride + k + i]
+            let v = a[lat + i]
+            let j = i
+            while j > 0 && a[lat + j - 1] > v {
+                a[lat + j] = a[lat + j - 1]
+                j -= 1
+            }
+            a[lat + j] = v
+        }
+        let m = percentile(a, lat, n, 0.5)
+        ping += m
+        jitter += percentile(a, lat, n, 0.95) - m
+        let rate = bytes * 0.008 / elapsed
+        speed += rate
+        for draw in 0..draws.to_u64() {
+            let sum: f64 = 0.0
+            let dt: f64 = 0.0
+            let i: u64 = 0
+            while i < n {
+                seed = (seed * 48271) % 2147483647
+                let start = seed % n
+                for j in 0..4 {
+                    if i < n {
+                        let index = k + (start + j) % n
+                        sum += a[index]
+                        dt += a[stride + index]
+                        i += 1
+                    }
+                }
+            }
+            let delta = sum * 0.008 / dt - rate
+            variance += delta * delta
+        }
+    }
+    out[0] = speed / groups.to_f64()
+    out[1] = ping / groups.to_f64()
+    out[2] = jitter / groups.to_f64()
+    out[3] = if draws > 0 { variance / (groups.to_f64() * draws.to_f64()) } else { 0.0 }
+}

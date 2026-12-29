@@ -4,7 +4,15 @@ A responsive cassette instrument for network measurement, built with React and T
 
 Makira and Gail Rock typography, soft neutral surfaces and grouped readings connect the website to the iPhone app. The cassette follows the original iOS silhouette: a rounded blue-gray body, one darker window and two prominent reels. Restrained geometry and a broad black transport control keep the web instrument simple and recognizable.
 
-## Measurement
+## Browser measurement candidate
+
+This branch selects [method v6](docs/METHODOLOGY-v6.md). One download, one upload, one ping and one jitter reading summarize the eligible paths tested on this device. Inspect Advanced for contributing networks, shares, verified repeats, missing readings and response times under load. Declining M-Lab prevents discovery as well as transfers.
+
+Quick targets about a minute and has limits of 90 seconds and 5 GB. Deep repeats in reverse order, checks unstable paths and has limits of ten minutes and 20 GB. Smaller payload budgets, interrupted runs and unavailable networks can leave readings incomplete. The limits exclude protocol overhead. See [local evidence and outstanding checks](evidence/v6/README.md).
+
+The browser factory accepts `VITE_SQX_METHOD=5` at build time to revert to the established method. The v6 browser record and guide are separate from the pinned native and Rust contracts.
+
+## Established v5 method
 
 SpeedQX measures sustained application throughput on the device and paths tested. Methodology v5 uses monotonic byte counters, a fixed two-second warm-up, and the median of qualifying Cloudflare and M-Lab MSAK primary estimates. NDT7 remains a separate single-stream comparison. A repeatable ceiling needs two non-overlapping three-second windows within 10%; it does not describe the ISP's physical line capacity.
 
@@ -13,6 +21,12 @@ Quick is the default, capped at 90 seconds and 5 GB of payload budget. Deep repe
 Stop preserves valid partial results. Background and detected network transitions stop comparable collection. The result shows confirmed payload, conservative budget usage, elapsed time, source evidence and chronological traces. The cassette spins only when transfer bytes arrive; startup uses a probe indicator. Reduced motion is supported.
 
 The [methodology](METHODOLOGY.md) defines the versioned result contract. [Historical v4 documentation](docs/METHODOLOGY-v4.md) preserves older result meanings. [Validation evidence](evidence/v5) distinguishes deterministic replay, paced loopback acquisition, browser rendering and remaining device acceptance.
+
+## Run the Blood benchmark
+
+When asked to **run the Blood benchmark**, follow [the benchmark guide](scripts/blood-benchmark/README.md) and run `npm run benchmark:blood` from the repository root. Use Node 24 and `npm ci` first if dependencies are missing or stale. The command checks the latest official Blood release, installs verified tools in isolation and compares the pinned baseline and current release with TypeScript in three browser engines.
+
+Review the release notes, changelog and migration guide for relevant changes. Check numerical parity and cold, warm and computation timings for Quick, Deep and resampling. Preserve the new dated [evidence](evidence/v6/blood), report failures and state whether an actual production change is justified. Keep prior runs, the baseline pin and system tools intact. Benchmarking alone does not authorize a product migration or deployment.
 
 ## Development
 
@@ -25,7 +39,7 @@ npm run dev
 
 Vercel builds the production site from `main`. GitHub Actions validates tests, the production bundle and high-severity dependency advisories. Existing edge functions under `api/` provide provider discovery and the historical TURN credential endpoint; v5 adds no measurement servers.
 
-## Shared engine
+## Shared v5 engine
 
 - `src/services/measurement-contract-v5.json`: profiles, units and protocol limits.
 - `src/services/measurement-v5.ts`: counter interpretation, sustained estimates, repeatable windows and primary aggregation.
@@ -37,6 +51,8 @@ Vercel builds the production site from `main`. GitHub Actions validates tests, t
 The Expo app generates a pinned copy with SHA-256 verification. Rust implements the same contract independently and replays complete traces against this engine. Legacy v4 providers and statistics remain as historical/reference code; the product factory selects v5.
 
 ## Validation tools
+
+Run `npm run validate:math` to replay frozen records and compare merge methods. Use `npm run test:field` for the comparison organizer. With the matching Playwright browsers installed, `npm run validate:ui` and `npm run validate:transport` exercise local fixtures. See the [method guide](docs/METHODOLOGY-v6.md) for the release checks.
 
 `npm exec vite-node scripts/validate-v5.ts` compares TypeScript with the Rust `v5-replay` example. `scripts/validate-transport.mjs` drives the production HTTP adapter against an independently paced loopback fixture; it never deploys a server. `scripts/validate-app-lifecycle.mjs` checks the Expo browser's live engine through stop/restart during latency, download and upload. See their evidence and limitations before making accuracy claims.
 

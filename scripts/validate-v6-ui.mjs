@@ -1,0 +1,131 @@
+import { preview } from 'vite';
+import { chromium, firefox, webkit } from '@playwright/test';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { startReference } from './controlled-reference.mjs';
+import assert from 'node:assert/strict';
+
+const out = process.env.SQX_OUT || '.bench.local/ui';
+await mkdir(out, { recursive: true });
+const host = await preview({ preview: { host: '127.0.0.1', port: 4278 } });
+const base = host.resolvedUrls.local[0].replace('localhost', '127.0.0.1');
+const browsers = { chromium, firefox, webkit };
+const runs = [];
+async function exercise(name, profile) {
+  const ref = await startReference(),
+    browser = await browsers[name].launch();
+  const issues = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 375, height: 812 } });
+    page.on('pageerror', (e) => issues.push(e.message));
+    await page.route('**/*', (r) =>
+      r.request().url().startsWith('http://127.0.0.1:') ? r.continue() : r.abort(),
+    );
+    await page.routeWebSocket('**', (s) => s.close());
+    await page.addInitScript(
+      ({ reference }) => {
+        const original = window.fetch.bind(window);
+        window.fetch = async (input, options = {}) => {
+          const url = new URL(input instanceof Request ? input.url : String(input), location.href);
+          if (url.hostname.includes('measurementlab.net'))
+            throw Error('Unexpected discovery without consent');
+          const libre = url.hostname.endsWith('clouvider.net');
+          if (url.hostname === 'speed.cloudflare.com' || libre) {
+            if (options.method === 'HEAD') return new Response('');
+            if (
+              (libre && url.pathname.endsWith('empty.php') && options.method !== 'POST') ||
+              url.searchParams.get('bytes') === '0'
+            ) {
+              await new Promise((r) => setTimeout(r, libre ? 35 : 12));
+              return new Response('');
+            }
+            const target = new URL(reference + '/test' + url.search);
+            if (libre)
+              target.searchParams.set('bytes', String(Number(url.searchParams.get('ckSize')) * 1048576));
+            target.searchParams.set('run', libre ? 'secondary' : 'primary');
+            target.searchParams.set('scenario', libre ? 'asymmetric' : 'steady');
+            return original(target, options);
+          }
+          if (url.origin === location.origin) return original(input, options);
+          throw Error('External requests are disabled');
+        };
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: async (text) => {
+              window.testReport = text;
+            },
+          },
+        });
+      },
+      { reference: ref.url },
+    );
+    await page.goto(base);
+    const tap = (label) => page.getByRole('button', { name: label, exact: true }).click();
+    if (profile === 'full') await page.getByRole('radio', { name: /Deep/i }).click();
+    await tap('start speed test');
+    await page.getByRole('button', { name: 'Advanced', exact: true }).waitFor({ timeout: 185000 });
+    const metrics = await page.locator('.v5-metrics button').allTextContents();
+    assert.equal(metrics.length, 4);
+    assert.ok(
+      metrics.every((s) => !/—|repeatable|cloudflare|clouvider/i.test(s)),
+      JSON.stringify(metrics),
+    );
+    await tap('Advanced');
+    const dialog = page.getByRole('dialog');
+    await dialog.waitFor();
+    const fits = () =>
+      page.evaluate(
+        () =>
+          document.documentElement.scrollWidth <= innerWidth + 1 &&
+          [...document.querySelectorAll('dialog[open]')].every((d) => d.scrollWidth <= d.clientWidth + 1),
+      );
+    assert.ok(await fits());
+    await dialog.getByRole('button', { name: 'Upload', exact: true }).click();
+    await dialog.locator('.sq-passes button:enabled').first().click();
+    await dialog.getByRole('slider').press('ArrowRight');
+    await dialog.getByRole('button', { name: 'Latency', exact: true }).click();
+    assert.ok(await fits());
+    await tap('Copy report');
+    const report = await page.evaluate(() => window.testReport);
+    const { record } = JSON.parse(report.slice(report.indexOf('{')));
+    assert.equal(record.consent, false);
+    assert.ok(
+      record.download.sustainedMbps > 26 && record.download.sustainedMbps < 34,
+      JSON.stringify(metrics),
+    );
+    assert.ok(record.upload.sustainedMbps > 10 && record.upload.sustainedMbps < 15, JSON.stringify(metrics));
+    assert.ok(record.latency.ping >= 20 && record.latency.jitter < 20, JSON.stringify(metrics));
+    assert.ok(!record.traces.some((t) => ['msak', 'ndt7'].includes(t.provider)));
+    await page.setViewportSize({ width: 1366, height: 850 });
+    assert.ok(await fits());
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+    await tap('new test speed test');
+    await tap('start speed test');
+    await page
+      .getByRole('button', { name: /stop speed test/i })
+      .first()
+      .click();
+    await page.getByRole('button', { name: 'Advanced', exact: true }).waitFor();
+    assert.deepEqual(issues, []);
+    runs.push({ name, profile, metrics, record, issues });
+    console.log(name, profile, metrics, record.stopReason);
+  } finally {
+    await browser.close();
+    await ref.close();
+  }
+}
+try {
+  const jobs = (process.env.BROWSERS || 'chromium,firefox,webkit').split(',').map((name) => [name, 'fast']);
+  if (!process.env.QUICK_ONLY) jobs.push(['chromium', 'full']);
+  const results = await Promise.allSettled(jobs.map(([name, profile]) => exercise(name, profile)));
+  await writeFile(out + '/browser.json', JSON.stringify(runs, null, 2));
+  for (const r of results)
+    if (r.status === 'rejected') {
+      console.error(r.reason);
+      process.exitCode = 1;
+    }
+} finally {
+  host.httpServer.closeAllConnections();
+  host.httpServer.close();
+}

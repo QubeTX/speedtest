@@ -33,6 +33,7 @@ export type TestDuration = 'auto' | 15 | 30 | 60 | 120 | 300 | 600;
 export type SpeedUnit = 'auto' | 'Mbps' | 'Kbps' | 'Gbps';
 
 export interface SpeedTestProgress {
+  step?: { runId: string; pass: number; purpose: 'base' | 'confirm' | 'diagnostic'; direction: 'upload' | 'download'; index: number; count: number };
   runData?: { confirmedBytes: number; budgetBytes: number; byteLimit: number; elapsedMs: number };
   phase: TestPhase;
   currentProvider: string;
@@ -48,6 +49,8 @@ export interface SpeedTestProgress {
 }
 
 export interface SpeedTestResult {
+  /** For v6, always prefer these nullable fields to legacy numeric aliases. */
+  v6?: import('../services/v6/score').RunRecord;
   /** v5 receiver-accounted sustained results. Absent on historical v4 runs. */
   measurement?: import('../services/measurement-v5').MeasurementSummary;
   httpLatency?: { endpoint: string; idle: number[]; download: number[]; upload: number[]; failures: { idle: number; download: number; upload: number }; attempts: { idle: number; download: number; upload: number } };

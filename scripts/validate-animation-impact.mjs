@@ -5,8 +5,10 @@ import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { startReference } from './controlled-reference.mjs';
 
+const candidate = process.env.SQX_METHOD === '6';
+const out = candidate ? 'evidence/v6' : 'evidence/v5';
 const reference = await startReference();
-const browser = await chromium.launch({ channel: 'chrome' });
+const browser = await chromium.launch(candidate ? {} : { channel: 'chrome' });
 const rows = [], errors = [];
 try {
   const page = await browser.newPage({ viewport: { width: 393, height: 852 }, reducedMotion: 'no-preference' });
@@ -14,12 +16,14 @@ try {
   await page.routeWebSocket('**', socket => socket.close());
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(process.env.SPEEDQX_WEB_URL ?? 'http://127.0.0.1:5175');
-  await page.evaluate(async () => {
+  await page.evaluate(async candidate => {
     const { default: React } = await import('/node_modules/.vite/deps/react.js');
     const { default: ReactDOM } = await import('/node_modules/.vite/deps/react-dom_client.js');
     const { default: Cassette } = await import('/src/components/mechanism/TapeMechanism.tsx');
     const { httpTransfer, RunBudget } = await import('/src/services/acquisition-v5.ts');
     const { estimateTrace } = await import('/src/services/measurement-v5.ts');
+    const { Allowance, collect } = await import('/src/services/v6/collect.ts');
+    const { measure } = await import('/src/services/v6/score.ts');
     const host = document.createElement('div');
     Object.assign(host.style, { position: 'fixed', inset: '0', background: '#eee', zIndex: '9999', padding: '16px' });
     document.body.append(host);
@@ -27,18 +31,21 @@ try {
     window.runAnimationComparison = async ({ endpoint, direction, motion }) => {
       const render = (rate, progress) => root.render(React.createElement('div', {},
         React.createElement(Cassette, { phase: motion ? direction : 'idle', currentSpeed: rate, downloadProgress: direction === 'download' ? progress : 100, uploadProgress: direction === 'upload' ? progress : 0, onPress() {} }),
-        React.createElement('p', {}, `${direction} ${rate.toFixed(2)} Mbps`)));
+        React.createElement('p', {}, `${direction} ${(rate??0).toFixed(2)} Mbps`)));
       render(0, 0);
       await new Promise(resolve => setTimeout(resolve, 1000));
       const budget = new RunBudget(500_000_000, 90000);
       const startedAt = performance.timeOrigin + performance.now();
       try {
-        const { trace } = await httpTransfer('cloudflare', endpoint, direction, 10000, budget, render);
+        const trace = candidate
+          ? await collect({provider:'cloudflare', direction, durationMs:10000,pass:1,purpose:'base'},
+            {download:endpoint,upload:endpoint,machine:'localhost'},new Allowance(budget,budget.limit),render,0)
+          : (await httpTransfer('cloudflare', endpoint, direction, 10000, budget, render)).trace;
         const rotations = [...host.querySelectorAll('g')].map(g => g.style.transform).filter(Boolean);
-        return { trace, estimate: estimateTrace(trace), startedAt, rotations };
+        return { trace, estimate: candidate ? {sustainedMbps:measure(trace).mbps} : estimateTrace(trace), startedAt, rotations };
       } finally { budget.dispose(); render(0, 100); }
     };
-  });
+  },candidate);
   const cdp = await page.context().newCDPSession(page);
   for (const cpuRate of (process.env.CPU_RATES ?? '1,4').split(',').map(Number)) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
@@ -66,8 +73,8 @@ try {
     }).filter(Boolean);
     comparisons.push({ cpuRate, direction, pairs, medianRegressionPct: median(pairs.map(p => p.regressionPct)) });
   }
-  await mkdir('evidence/v5', { recursive: true });
-  await writeFile('evidence/v5/animation-impact-browser.json', JSON.stringify({ capturedAt: new Date().toISOString(), browserVersion: browser.version(), kind: 'paired cassette component with real acquisition and independent loopback delivery', limitations: 'Alternating pair order; same mounted production component and live metric updates, with transfer motion enabled or idle static geometry. Chromium CPU throttling models a constrained browser, not a physical iPhone/Android. Application pacer, no physical line-capacity or native animation claim.', comparisons, errors, rows }, null, 2) + '\n');
+  await mkdir(out, { recursive: true });
+  await writeFile(out+'/animation-impact-browser.json', JSON.stringify({ capturedAt: new Date().toISOString(), browserVersion: browser.version(), kind: 'paired cassette component with real acquisition and independent loopback delivery', limitations: 'Alternating pair order; same mounted production component and live metric updates, with transfer motion enabled or idle static geometry. Chromium CPU throttling models a constrained browser, not a physical iPhone/Android. Application pacer, no physical line-capacity or native animation claim.', comparisons, errors, rows }, null, 2) + '\n');
   console.log(JSON.stringify({ comparisons, errors }, null, 2));
   assert.deepEqual(errors, []);
 }
