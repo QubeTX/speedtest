@@ -55,25 +55,56 @@ export function planBase(sources: Source[], deep: boolean, reverse: boolean): Jo
   );
 }
 
-export function confirmations(traces: Trace[], deep: boolean): Job[] {
-  return dirs.flatMap((direction) => {
-    const ranked = scoreDirection(traces, direction).contributors.sort((a, b) => b.mbps - a.mbps);
-    const eligible = deep
-      ? ranked.filter((c) => c.passes.length === 1 || !agree(c.passes[0], c.passes[1]))
-      : ranked.slice(0, 1);
-    return eligible
-      .filter((c) => c.mbps > 0)
-      .map((c) => ({
-        provider: c.provider,
-        direction,
-        pass:
-          deep || traces.some((t) => t.direction === direction && t.provider === c.provider && t.pass === 2)
-            ? 3
-            : 2,
-        purpose: 'confirm' as const,
-        durationMs: deep ? contract.profiles.full.directionMs : contract.confirmationMs,
-      }));
-  });
+// Rebuild the remaining plan after each Quick transfer. Include attempted
+// jobs because discovery and time-limit skips do not always leave a trace.
+export function confirmations(traces: Trace[], deep: boolean, attempted: Job[] = []): Job[] {
+  const pending: { priority: number; job: Job }[] = [];
+  for (const direction of dirs) {
+    const metric = scoreDirection(traces, direction, deep ? 'full' : 'fast');
+    const ranked = metric.contributors.sort((a, b) =>
+      !deep && metric.variable ? a.mbps - b.mbps : b.mbps - a.mbps,
+    );
+    for (const c of ranked) {
+      const provider = c.provider;
+      const add = (pass: number, priority: number) => {
+        pending.push({
+          priority,
+          job: {
+            provider,
+            direction,
+            purpose: 'confirm',
+            pass,
+            durationMs: deep ? contract.profiles.full.directionMs : contract.confirmationMs,
+          },
+        });
+      };
+      if (deep) {
+        if (c.mbps > 0 && (c.passes.length === 1 || !agree(c.passes[0], c.passes[1]))) add(3, 0);
+        continue;
+      }
+      if (!metric.variable && (c !== ranked[0] || c.mbps <= 0)) continue;
+      const same = (t: Job | Trace) => t.direction === direction && t.provider === provider;
+      const runs = traces.filter(same);
+      const tried = (pass: number) =>
+        runs.some((t) => t.pass === pass) || attempted.some((j) => same(j) && j.pass === pass);
+      if (tried(3)) continue;
+
+      const base = runs.find((t) => t.purpose === 'base' && measure(t).mbps !== null);
+      if (!base) continue;
+      if (!tried(2) || base.pass === 2) {
+        // Include observed stalls when a peer disagrees. Cover both paths
+        // before tie-breaks, then spend spare time on ordinary rankings.
+        add(base.pass + 1, metric.variable ? 0 : 2);
+        continue;
+      }
+      const check = runs.find((t) => t.pass === 2 && t.purpose === 'confirm');
+      if (!check || (check.stopReason !== 'complete' && !transient(check.reason))) continue;
+      const rate = measure(check).mbps;
+      if (rate !== null && check.route === base.route && agree(c.mbps, rate)) continue;
+      add(3, metric.variable && !c.verified ? 1 : 3);
+    }
+  }
+  return pending.sort((a, b) => a.priority - b.priority).map((p) => p.job);
 }
 
 export class V6Provider implements SpeedTestProvider {
@@ -189,8 +220,9 @@ export class V6Provider implements SpeedTestProvider {
         currentProvider: label(provider),
         serverName: null,
         // Show the other direction's qualified base reading between jobs.
-        downloadSpeed: direction === 'download' ? null : scoreDirection(traces, 'download').sustainedMbps,
-        uploadSpeed: direction === 'upload' ? null : scoreDirection(traces, 'upload').sustainedMbps,
+        downloadSpeed:
+          direction === 'download' ? null : scoreDirection(traces, 'download', profile).sustainedMbps,
+        uploadSpeed: direction === 'upload' ? null : scoreDirection(traces, 'upload', profile).sustainedMbps,
         downloadProgress: 0,
         uploadProgress: 0,
       });
@@ -336,34 +368,22 @@ export class V6Provider implements SpeedTestProvider {
         }
         await runBase(recovery);
       }
-      const extra = confirmations(traces, deep);
-      if (deep && canUseMLab() && !blocked.has('ndt7'))
-        for (const direction of dirs)
-          extra.push({ provider: 'ndt7', direction, durationMs: 10000, pass: 1, purpose: 'diagnostic' });
-      total += extra.length;
-      for (const job of extra) {
-        if (signal.aborted) break;
-        await transfer(job);
-      }
-      // Give both directions their first confirmation before using spare
-      // time for a tie-break. A single check cannot replace the base rate.
-      if (!deep && !signal.aborted) {
-        const retry = extra.filter(
-          (job) =>
-            job.pass === 2 &&
-            canAttempt(job) &&
-            traces.some(
-              (t) =>
-                t.direction === job.direction &&
-                t.purpose === 'confirm' &&
-                (t.stopReason === 'complete' || transient(t.reason)),
-            ) &&
-            scoreDirection(traces, job.direction).ceilingMbps === null,
-        );
-        total += retry.length;
-        for (const job of retry) {
+      if (deep) {
+        const extra = confirmations(traces, true);
+        if (canUseMLab() && !blocked.has('ndt7'))
+          for (const direction of dirs)
+            extra.push({ provider: 'ndt7', direction, durationMs: 10000, pass: 1, purpose: 'diagnostic' });
+        total += extra.length;
+        for (const job of extra) {
           if (signal.aborted) break;
-          await transfer({ ...job, pass: 3 });
+          await transfer(job);
+        }
+      } else {
+        while (!signal.aborted) {
+          const plan = confirmations(traces, false, jobs);
+          if (!plan.length) break;
+          total = jobs.length + plan.length;
+          await transfer(plan[0]);
         }
       }
     } finally {
@@ -374,8 +394,8 @@ export class V6Provider implements SpeedTestProvider {
       run.dispose();
       if (this.run === run) this.run = undefined;
     }
-    const download = scoreDirection(traces, 'download'),
-      upload = scoreDirection(traces, 'upload');
+    const download = scoreDirection(traces, 'download', profile),
+      upload = scoreDirection(traces, 'upload', profile);
     const probes = refs.map((r) => r.record),
       latency = scoreProbes(probes);
     const record: RunRecord = {

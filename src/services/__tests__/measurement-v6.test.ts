@@ -145,7 +145,35 @@ describe('v6 payload and time', () => {
     expect(confirm([100, 95, 50])).toBe(95);
     expect(confirm([0, 0])).toBeNull();
   });
-  it('schedules opposing rounds, and selects winners independently by direction', () => {
+  it('includes a stalled network but leaves equal and exactly 20% spreads on the ordinary schedule', () => {
+    for (const [rate, count] of [
+      [0, 2],
+      [79, 2],
+      [80, 1],
+      [100, 1],
+    ]) {
+      const plan = confirmations([trace('cloudflare', rate), trace('msak', 100)], false);
+      expect(plan).toHaveLength(count);
+      expect(plan[0].provider).toBe(count === 2 ? 'cloudflare' : rate === 100 ? 'cloudflare' : 'msak');
+    }
+  });
+  it('requires complete same-route evidence and leaves Deep unchanged', () => {
+    const inputs = [
+      trace('cloudflare', 10),
+      trace('msak', 100),
+      { ...trace('msak', 100, 2), purpose: 'confirm' as const },
+    ];
+    const cf = { ...trace('cloudflare', 10, 2), purpose: 'confirm' as const };
+    expect(scoreDirection(inputs, 'download', 'full').qualification).toBe('measured');
+    expect(scoreDirection([...inputs, cf], 'download').qualification).toBe('measured');
+    for (const other of [
+      { ...cf, route: 'elsewhere' },
+      { ...cf, stopReason: 'byte-limit' as const },
+    ]) {
+      expect(scoreDirection([...inputs, other], 'download').qualification).toBe('provisional');
+    }
+  });
+  it('schedules opposing rounds and checks both networks in the disputed direction', () => {
     const plan = planBase(['cloudflare', 'msak', 'vultr', 'cachefly'], true, true);
     const order = (p: number) =>
       plan.filter((x) => x.direction === 'download' && x.pass === p).map((x) => x.provider);
@@ -156,9 +184,10 @@ describe('v6 payload and time', () => {
       trace('msak', 90),
       { ...trace('cloudflare', 70), direction: 'upload' as const, accounting: 'completed-request' as const },
     ];
-    expect(confirmations(traces, false).map((x) => [x.provider, x.pass])).toEqual([
-      ['msak', 2],
-      ['cloudflare', 2],
+    expect(confirmations(traces, false).map((x) => [x.provider, x.direction, x.pass])).toEqual([
+      ['cloudflare', 'download', 2],
+      ['msak', 'download', 2],
+      ['cloudflare', 'upload', 2],
     ]);
     expect(confirmations([trace('msak', 20), trace('msak', 21, 2)], true)).toEqual([]);
     expect(confirmations([trace('msak', 20), trace('msak', 60, 2)], true)[0].pass).toBe(3);

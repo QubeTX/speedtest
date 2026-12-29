@@ -1,5 +1,5 @@
 {
-  "version": "Methodology 6.1",
+  "version": "Methodology 6.2",
   "title": "How SpeedQX measures your connection",
   "lead": "Each reading describes what this device can do over the paths tested. Open Advanced to see which measurements contributed.",
   "sections": [
@@ -29,7 +29,9 @@
     {
       "title": "Quick and Deep",
       "paragraphs": [
-        "Quick targets about a minute and stops by 90 seconds. It can retry a failed transfer or make a third pass if speeds disagree. Deep reverses the order for a second round and can extend to check unstable results. It normally takes a few minutes, with a ten-minute safety limit.",
+        "Quick usually takes about a minute. If speeds differ by over 20% in one direction, Quick rechecks both networks in that direction before spending time on extra fastest-speed checks. A third pass can resolve a disagreement. Quick stops at 90 seconds or the data limit.",
+        "A provisional speed means at least one disputed network rate could not be verified on the same route within 20%. If both rates repeat but stay far apart, each network keeps its equal share. Advanced shows each pass.",
+        "Deep reverses the order for a second round and can extend to check unstable results. It normally takes a few minutes, with a ten-minute safety limit.",
         "The default data budgets are 5 GB for Quick and 20 GB for Deep. Protocol overhead and arriving socket data can add to these amounts. Upload data handed to the browser counts toward the budget even if the server has yet to confirm it. Smaller limits may leave some measurements incomplete."
       ]
     },

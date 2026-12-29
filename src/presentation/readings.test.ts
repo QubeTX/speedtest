@@ -93,9 +93,9 @@ describe('instrument contract', () => {
   });
   it('selects matching limits, guide and active provider', () => {
     expect(createProvider('both')).toBeInstanceOf(USE_V6 ? V6Provider : V5Provider);
-    expect(guide.version).toContain(USE_V6 ? '6.1' : '5.0');
+    expect(guide.version).toContain(USE_V6 ? '6.2' : '5.0');
     expect(profiles.full.capMs).toBe(USE_V6 ? 600000 : 300000);
-    expect(estimate('fast')).toBe(USE_V6 ? '40–60 sec' : 'Up to 90 sec');
+    expect(estimate('fast')).toBe(USE_V6 ? '40–90 sec' : 'Up to 90 sec');
   });
   it('exports the recorded version and retains tiny readings, missing values and signed deltas', () => {
     const record: RunRecord = {
@@ -125,7 +125,10 @@ describe('instrument contract', () => {
       measurement: { ...record, upload: { ...record.upload, sustainedMbps: 42 } },
     };
     const current = report(result);
-    expect(current).toContain('method 6.1');
+    expect(current).toContain('method 6.2');
+    const last = report({ ...result, methodologyVersion: '6.1' });
+    expect(last).toContain('Methodology 6.1');
+    expect(last).not.toContain('provisional speed');
     const prior = report({ ...result, methodologyVersion: '6.0' });
     expect(prior).toContain('method 6.0');
     expect(prior).toContain('Methodology 6.0');

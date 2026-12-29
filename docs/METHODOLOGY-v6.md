@@ -1,6 +1,6 @@
-# SpeedQX browser method 6.1
+# SpeedQX browser method 6.2
 
-The recorded [6.0 guide](../src/services/v6/archive/guide-6.0.json) and [v5 method](../METHODOLOGY.md) remain available. The question this test answers is how quickly this device can move application payload across the measured paths. A busy network, browser limitations, a slow route or an underpowered device can reduce the result. There is no direct measurement of access-line capacity.
+The recorded [6.1 guide](../src/services/v6/archive/guide-6.1.json), [6.0 guide](../src/services/v6/archive/guide-6.0.json) and [v5 method](../METHODOLOGY.md) remain available. The question this test answers is how quickly this device can move application payload across the measured paths. A busy network, browser limitations, a slow route or an underpowered device can reduce the result. There is no direct measurement of access-line capacity.
 
 ## What a result means
 
@@ -11,6 +11,10 @@ The recorded [6.0 guide](../src/services/v6/archive/guide-6.0.json) and [v5 meth
 | Jitter | For each reference calculate its interpolated idle p95 minus median, then average the differences. | Twenty successful idle requests per reference. |
 
 No source has a fixed preference. A 600 Mbps path and a 930 Mbps path produce 765 Mbps. Repeating the faster path cannot give it an extra vote. A fully observed stall still consumes time. An absent or invalid rate is null. Keep a measured zero. Do not replace a missing result with a legacy zero.
+
+Quick compares the eligible pass rates for each direction after each transfer. If the lowest rate is less than 80% of the highest, recheck **every contributing network in that direction**, slower first. This includes a measured stall. Keep each network’s single vote. Complete the first round of disputed rechecks before attempting third passes on disputed routes, then use any remaining budget for ordinary fastest-speed checks. A successful repeat on one path cannot settle another path.
+
+When that threshold is crossed, mark the direction provisional until every network’s rate has support from a second complete pass on the same route within 20% or the median correction below. Incomplete samples, different machines, timeouts and rate limits cannot verify a vote. Report any unresolved network in Advanced and label the composite in exports. If both paths verify at different speeds, keep both and show the spread. This qualification is separate from the stricter 10% fastest-repeatable rule.
 
 Quick normally uses the base pass. If it obtains one complete base pass followed by two complete checks on the same route, compare each pair using the larger rate as the denominator. When both checks differ from the first pass by **more than 20%** and differ from each other by **at most 20%**, use the median of those three rates as that network’s single vote. This applies equally to a slow start or a fast start. A single check, a different route, an interrupted pass or three widely separated rates cannot trigger the correction. Deep keeps its pooled base rates. The 20% threshold uses the same definition as the existing network disagreement warning. It is a reporting rule, not a confidence interval.
 
@@ -34,7 +38,7 @@ On [M-Lab MSAK](https://www.measurementlab.net/tests/msak/) and [NDT7](https://w
 
 | Profile | Base schedule | Additional checks | Safety limits |
 | --- | --- | --- | --- |
-| Quick | About 40–60 seconds on ordinary paths. Up to 20 warmed idle samples per reference, 10 seconds per network and direction. Cloudflare plus MSAK with consent, otherwise Clouvider when available. | Try the already probed alternate on a missing direction. Retry one transient HTTP failure per still-missing direction. Recheck the fastest usable route per direction for eight seconds. Allow a third pass if the first confirmation fails in transit or does not agree. | 90 seconds, 5 GB |
+| Quick | About 40–60 seconds on ordinary paths. Up to 20 warmed idle samples per reference, 10 seconds per network and direction. Cloudflare plus MSAK with consent, otherwise Clouvider when available. | Try the already probed alternate on a missing direction. Retry one transient HTTP failure per still-missing direction. Recheck both networks on a disagreement, otherwise the fastest usable route per direction. Checks take eight seconds each. Allow a third pass per network and direction after a disagreement or transient failure. | 90 seconds, 5 GB |
 | Deep | Usually a few minutes. Up to 40 idle samples per reference. Two 12-second transfers per eligible network and direction, reversing network order for round two. | A third pass on unstable or incomplete pairs. NDT7 is a separate single-stream diagnostic with consent. | 600 seconds, 20 GB |
 
 The HTTP references are Cloudflare and LibreSpeed on Clouvider. Deep can add CacheFly, Vultr and a validated Netflix endpoint for downloads. These paths can disagree or fail browser access checks. Netflix and Cloudflare measurements can overlap public comparison sites. Any contacted service can see the client's public IP. Supplemental service availability and permission to sustain traffic need review before release.

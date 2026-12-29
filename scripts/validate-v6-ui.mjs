@@ -96,7 +96,7 @@ async function exercise(name, profile) {
           assert.ok(check.meters, JSON.stringify({ name, state, width, height, check }));
       }
     };
-    await page.getByText('40–60 sec', { exact: true }).first().waitFor();
+    await page.getByText('40–90 sec', { exact: true }).first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     await rotate('idle');
     if (profile === 'full') await page.locator('.profiles label').filter({ hasText: 'Deep' }).click();
@@ -142,10 +142,20 @@ async function exercise(name, profile) {
     await tap('Copy report');
     const report = await page.evaluate(() => window.testReport);
     const { version, record } = JSON.parse(report.slice(report.indexOf('{')));
-    assert.equal(version, '6.1');
+    assert.equal(version, '6.2');
     assert.equal(record.upload.contributors.length, 2);
     assert.ok(record.upload.contributors.every((c) => c.weight === 0.5));
     assert.equal(record.consent, false);
+    // Both controlled paths disagree by over 20% in both directions.
+    if (profile === 'fast')
+      for (const direction of ['download', 'upload']) {
+        const checks = record.jobs.filter(
+          (j) => j.direction === direction && j.purpose === 'confirm' && j.pass === 2 && !j.reason,
+        );
+        assert.deepEqual(checks.map((j) => j.provider).sort(), ['cloudflare', 'librespeed']);
+        assert.ok(record[direction].contributors.every((c) => c.verified));
+        assert.equal(record[direction].qualification, 'measured');
+      }
     assert.ok(
       record.download.sustainedMbps > 26 && record.download.sustainedMbps < 34,
       JSON.stringify(metrics),

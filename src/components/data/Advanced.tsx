@@ -140,7 +140,9 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
     <>
       <div className="pair">
         <div>
-          <span>Composite {direction}</span>
+          <span>
+            {m.qualification === 'provisional' ? 'Provisional' : 'Composite'} {direction}
+          </span>
           <strong>{rate(m.sustainedMbps)}</strong>
           <small>
             {m.samples} base intervals · {numberText(m.measuredMs / 1000)}&#160;s
@@ -161,6 +163,16 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           </small>
         </div>
       </div>
+      {m.qualification === 'provisional' && (
+        <p>
+          SpeedQX couldn’t verify{' '}
+          {m.contributors
+            ?.filter((c) => !c.verified)
+            .map((c) => c.network)
+            .join(' or ')}{' '}
+          within 20% on the same route. The average still includes the original reading.
+        </p>
+      )}
       {m.contributors?.map(
         (c) =>
           c.medianOf && (

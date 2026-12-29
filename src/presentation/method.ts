@@ -12,7 +12,7 @@ export const profiles = USE_V6 ? contract6.profiles : contract5.profiles;
 export const estimate = (profile: TestProfile) =>
   USE_V6
     ? profile === 'fast'
-      ? '40–60 sec'
+      ? '40–90 sec'
       : '2–4 min'
     : 'Up to ' + profiles[profile].capMs / 1000 + ' sec';
 
