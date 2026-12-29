@@ -4,7 +4,7 @@ import { useSpeedTestContext } from '../store/SpeedTestContext';
 import { useInstrumentReset } from '../hooks/useInstrumentReset';
 import { bytes, currentStep, readResult, type Live } from '../presentation/readings';
 import { profiles, estimate } from '../presentation/method';
-import { Toggle, policy, Icon } from '../presentation/Controls';
+import { Dialog, Icon, policy } from '../presentation/Controls';
 import TapeMechanism from '../components/mechanism/TapeMechanism';
 import Readouts from '../components/data/Readouts';
 import Advanced from '../components/data/Advanced';
@@ -63,6 +63,48 @@ function TransferHistory({ progress }: { progress: Live }) {
         ),
       )}
     </svg>
+  );
+}
+
+function TestOptions({ limit }: { limit: number }) {
+  const { settings, updateSettings } = useSpeedTestContext();
+  const [review, setReview] = useState(false);
+  const sharing = settings.dataPolicyAccepted === true;
+  return (
+    <div className="test-options">
+      <Link className="limit" to="/settings">
+        {bytes(limit)} data limit <span aria-hidden="true">›</span>
+      </Link>
+      <button
+        className="toggle"
+        role="switch"
+        aria-label="Include M-Lab"
+        aria-checked={sharing}
+        aria-haspopup={sharing ? undefined : 'dialog'}
+        onClick={(event) => {
+          if (sharing) return updateSettings({ dataPolicyAccepted: false });
+          event.currentTarget.focus({ preventScroll: true });
+          setReview(true);
+        }}
+      >
+        M-Lab <span className="lever" />
+      </button>
+      {sharing && <p className="consent">Your IP address and results will be public. {policy}</p>}
+      {review && (
+        <Dialog name="Include M-Lab?" close={() => setReview(false)}>
+          <p>M-Lab adds another test network. It publishes your IP address and test results. {policy}</p>
+          <button
+            className="confirm-sharing"
+            onClick={() => {
+              updateSettings({ dataPolicyAccepted: true });
+              setReview(false);
+            }}
+          >
+            Agree and enable M-Lab
+          </button>
+        </Dialog>
+      )}
+    </div>
   );
 }
 
@@ -208,19 +250,7 @@ export default function MainTestView() {
                   </label>
                 ))}
               </fieldset>
-              <Link className="limit" to="/settings">
-                <Icon name="units" />
-                {bytes(limit)} data limit <span aria-hidden="true">›</span>
-              </Link>
-              <div className="opt">
-                <strong>Include M-Lab</strong>
-                <Toggle
-                  label="Include M-Lab"
-                  checked={settings.dataPolicyAccepted === true}
-                  change={(dataPolicyAccepted) => updateSettings({ dataPolicyAccepted })}
-                />
-              </div>
-              <p className="consent">M-Lab publishes your IP address and results. {policy}</p>
+              <TestOptions limit={limit} />
               {phase === 'error' && <p role="alert">{progress.error}</p>}
             </>
           )}

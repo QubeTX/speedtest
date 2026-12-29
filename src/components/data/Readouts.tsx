@@ -1,14 +1,60 @@
 import { useState } from 'react';
-import { labels, rate, timing } from '../../presentation/readings';
+import { formatValue, labels, rate, timing } from '../../presentation/readings';
+import { comparison, usBenchmark } from '../../presentation/benchmarks';
 import type { SpeedUnit } from '../../types/speedtest';
 import { Dialog } from '../../presentation/Controls';
 
-const snippets = [
-  'How fast this device receives data. The result combines eligible download measurements after warm-up, including pauses.',
-  'How fast this device sends data. The test counts data confirmed by the receiving service.',
-  'The time a web request usually takes when the connection is idle. A lower number means a faster response.',
-  'How much slower replies vary from typical ones. Larger differences can make a call or online game feel uneven.',
-];
+const snippets = {
+  Download: 'How fast you receive data. Higher speeds help with streaming and large downloads.',
+  Upload: 'How fast you send data. Higher speeds help with video calls and backups.',
+  Ping: 'How long a web request takes on an idle connection. Lower ping means quicker responses in games.',
+  Jitter: 'How much slower some replies are than usual. Lower jitter helps keep calls and games smooth.',
+};
+
+function MetricHelp({
+  metric,
+  value,
+  unit,
+}: {
+  metric: (typeof labels)[number];
+  value?: number | null;
+  unit: SpeedUnit;
+}) {
+  const reference = usBenchmark.values[metric];
+  const displayUnit = metric === 'Ping' || metric === 'Jitter' ? 'ms' : unit;
+  const summary = comparison(metric, value);
+  const result = summary && value != null ? value : null;
+  const max = Math.max(reference, result ?? 0);
+  const row = (label: string, amount: number) => (
+    <div className="comparison-row">
+      <span>{label}</span>
+      <strong>{formatValue(amount, displayUnit)}</strong>
+      {result !== null && (
+        <div aria-hidden="true">
+          <i style={{ width: (100 * amount) / max + '%' }} />
+        </div>
+      )}
+    </div>
+  );
+  return (
+    <div className="metric-help">
+      <p>{snippets[metric]}</p>
+      {result !== null && row('Your result', result)}
+      {row('U.S. benchmark', reference)}
+      {summary && <p className="comparison-summary">{summary}</p>}
+      {value === null && <p>There weren’t enough samples to compare your result.</p>}
+      <small>
+        {metric === 'Jitter' &&
+          'Approximate only. Cloudflare compares consecutive replies. SpeedQX compares slower replies with the median. '}
+        <a href={usBenchmark.source} target="_blank" rel="noreferrer">
+          Cloudflare Radar
+        </a>
+        {' · 90-day U.S. benchmark · '}
+        {usBenchmark.date}
+      </small>
+    </div>
+  );
+}
 const pins = ['abcdef', 'bc', 'abged', 'abgcd', 'fgbc', 'afgcd', 'afgcde', 'abc', 'abcdefg', 'abcdfg'];
 const strokes = [
   'M4 1H26L23 5H7Z',
@@ -75,10 +121,7 @@ export default function Readouts({ values, unit }: { values?: (number | null)[];
       </div>
       {explain !== null && (
         <Dialog name={labels[explain]} close={() => set(null)}>
-          <p>{snippets[explain]}</p>
-          {values?.[explain] === null && (
-            <p>This test didn’t collect enough usable samples for this reading.</p>
-          )}
+          <MetricHelp metric={labels[explain]} value={values?.[explain]} unit={unit} />
         </Dialog>
       )}
     </>

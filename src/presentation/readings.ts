@@ -6,12 +6,12 @@ import type {
   DirectionEstimate,
 } from '../services/measurement-v5';
 
-import type { Outcome, RunRecord, Trace } from '../services/v6/score';
+import { agree, measure, type Outcome, type RunRecord, type Trace } from '../services/v6/score';
+import contract from '../services/v6/contract.json';
 
 type Value = number | null;
 export type Live = SpeedTestProgress;
-export type PassTrace = MeasurementTrace &
-  Partial<Pick<Trace, 'pass' | 'purpose' | 'reason' | 'maxGapMs' | 'route'>>;
+export type PassTrace = MeasurementTrace & Partial<Omit<Trace, keyof MeasurementTrace>>;
 type Estimate = DirectionEstimate & Partial<Pick<RunRecord[Direction], 'contributors' | 'fastest' | 'tied'>>;
 export type RecordView = Omit<MeasurementSummary, Direction | 'traces'> &
   Record<Direction, Estimate> & {
@@ -29,6 +29,54 @@ export const stopLabels = {
   'network-change': 'Network changed',
   failed: 'Test failed',
 };
+
+// Use the engine's qualified measurement, never a hovered interval or a peak.
+export function passReading(trace: PassTrace) {
+  const isV6 = (t: PassTrace): t is Trace => t.purpose !== undefined && t.confirmedLanes !== undefined;
+  return isV6(trace) ? measure(trace) : null;
+}
+
+export function repeatNote(run: RecordView, direction: Direction) {
+  const metric = run[direction];
+  if (metric.ceilingMbps !== null || !metric.contributors) return null;
+  if (!metric.contributors.length) return 'No usable base pass.';
+  const tolerance = Math.round(contract.tolerance * 100) + '%';
+  const routes = new Map<string, { network: string; rates: number[] }>();
+  const seen = new Set<string>();
+  let incomplete = false;
+  for (const t of run.traces) {
+    if (t.direction !== direction || t.purpose === 'diagnostic' || t.provider === 'ndt7') continue;
+    const source = metric.contributors.find((c) => c.provider === t.provider);
+    if (!source) continue;
+    const mbps = passReading(t)?.mbps;
+    if (mbps == null) {
+      if (t.purpose === 'confirm') incomplete = true;
+      continue;
+    }
+    const pass = source.network + '/' + t.pass;
+    if (seen.has(pass)) continue;
+    seen.add(pass);
+    const key = JSON.stringify([source.network, t.route]);
+    const route = routes.get(key) ?? { network: source.network, rates: [] as number[] };
+    route.rates.push(mbps);
+    routes.set(key, route);
+  }
+  const repeated = [...routes.values()].filter((r) => r.rates.length >= 2);
+  if (repeated.length) {
+    if (repeated.every((r) => r.rates.filter((n) => n > 0).length < 2))
+      return 'Two positive rates are needed on the same route.';
+    const { network, rates } = repeated[0];
+    if (repeated.length === 1 && rates.length === 2 && !agree(rates[0], rates[1]))
+      return network + ' passes differed by more than ' + tolerance + '.';
+    return 'No two usable passes on the same route agreed within ' + tolerance + '.';
+  }
+  if (run.stopReason !== 'complete') return stopLabels[run.stopReason] + ' before confirmation.';
+  const skipped = run.jobs?.find((j) => j.direction === direction && j.purpose === 'confirm' && j.reason);
+  if (skipped?.reason === 'Insufficient data') return 'Too little data left for a confirmation pass.';
+  if (skipped?.reason === 'Insufficient time') return 'Too little time left for a confirmation pass.';
+  if (incomplete || skipped) return 'The confirmation pass didn’t yield a usable rate.';
+  return 'Needs two usable passes on the same route within ' + tolerance + '.';
+}
 export function readResult(result: SpeedTestResult | null) {
   if (!result) return null;
   const record: RecordView | undefined = result.v6 ?? result.measurement;
