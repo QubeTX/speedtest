@@ -182,9 +182,15 @@ main {
     0 2px 0 #0003,
     0 5px 14px #1217220f;
 }
-.transport-key:hover,
+/* Keep text and lens highlights at their calibrated colors on hover. */
+.transport-key:hover {
+  background: color-mix(in srgb, var(--switch) 92%, #fdfbf5);
+}
+.stop:hover {
+  background: #b53c31;
+}
 .advanced-key:hover {
-  filter: brightness(1.1);
+  background: linear-gradient(#41494c, #2a3033);
 }
 .transport-key:active,
 .advanced-key:active {
