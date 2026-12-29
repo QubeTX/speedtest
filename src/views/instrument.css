@@ -78,12 +78,15 @@ main {
 .profiles {
   border: 0;
   margin: 0;
-  padding: 0;
+  min-width: 0;
   display: flex;
-  gap: 3px;
-  padding: 4px;
-  border-radius: 14px;
-  background: var(--track);
+  gap: 5px;
+  padding: 5px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--rule) 72%, var(--bg));
+  box-shadow:
+    inset 0 1px 4px #10161b38,
+    0 1px #fcfaf677;
 }
 .profiles label {
   flex: 1;
@@ -98,18 +101,35 @@ main {
 }
 .profiles span {
   display: block;
-  padding: 10px;
-  border-radius: 11px;
+  padding: 11px 6px;
+  border-radius: 6px;
+  background: linear-gradient(var(--card), var(--track));
+  box-shadow:
+    0 2px 1px #141b212f,
+    inset 0 1px #fcfaf638;
   color: var(--muted);
   font-size: 18px;
   font-weight: 600;
 }
+.profiles span::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 8px 0 0;
+  vertical-align: 0.14em;
+  border-radius: 50%;
+  background: var(--toggle);
+  box-shadow: inset 0 1px 2px #0005;
+}
 .profiles input:checked + span {
   color: var(--accent);
   background: var(--card);
-  box-shadow:
-    0 1px 3px #0001,
-    0 2px 15px #00000007;
+  box-shadow: inset 0 1px 3px #10161b38;
+}
+.profiles input:checked + span::before {
+  background: var(--accent);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--accent) 40%, transparent);
 }
 .profiles input:focus-visible + span {
   outline: 3px solid var(--accent);
@@ -117,8 +137,22 @@ main {
 .profiles input:hover + span {
   color: var(--accent);
 }
+.profiles small,
+.limit b,
+.counter b,
+.finished b,
+.comparison-row strong,
+.advanced td:not(:first-child),
+.sq-passes b,
+.pair strong,
+.trace-title strong {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.035em;
+}
 .profiles small {
   display: block;
+  margin-top: 2px;
   font-weight: 500;
   font-size: 13px;
   line-height: 1.3;
@@ -146,6 +180,42 @@ main {
 .limit:hover,
 .test-options .toggle[aria-checked='true'] {
   color: var(--accent);
+}
+.limit b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.counter {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  color: var(--muted);
+  font-size: clamp(12px, 1.35vw, 14px);
+  line-height: 1.65;
+}
+.counter b {
+  color: var(--ink);
+  white-space: nowrap;
+  font-weight: 500;
+}
+@media (min-width: 861px) and (aspect-ratio > 4/5) and (min-height: 621px) {
+  .test-options {
+    display: block;
+    margin: 12px 0 16px;
+    padding: 0;
+  }
+  .test-options .toggle,
+  .limit {
+    border-radius: 0;
+    width: 100%;
+    min-height: 48px;
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+  }
+  .limit b,
+  .test-options .lever {
+    margin-left: auto;
+  }
 }
 .limit span {
   font-size: 21px;
@@ -188,13 +258,13 @@ main {
   font-weight: 600;
   font-size: 18px;
   min-height: 55px;
-  border-radius: 13px;
+  border-radius: 8px;
   background: var(--switch);
   color: var(--pick);
   margin-top: 21px;
   box-shadow:
     inset 0 1px 0 #fdfbf533,
-    0 2px 0 #0003,
+    0 3px 0 color-mix(in srgb, var(--switch) 65%, black),
     0 5px 14px #1217220f;
 }
 /* Keep text and lens highlights at their calibrated colors on hover. */
@@ -337,9 +407,9 @@ main {
 }
 .strip b {
   color: var(--phosphor);
-  font:
-    600 3.4cqw/1 'Gail Rock',
-    monospace;
+  font: 600 3.4cqw/1 var(--mono);
+  letter-spacing: 0;
+  white-space: nowrap;
   text-shadow: var(--fringe);
   opacity: var(--brightness);
 }
@@ -352,12 +422,37 @@ main {
   font-weight: 500;
 }
 .live {
-  margin-right: 2cqw;
+  flex: 0 0 26cqw;
+  min-width: 0;
+  justify-content: flex-end;
+  margin-right: 1.3cqw;
+  white-space: nowrap;
+  font-family: var(--mono);
 }
 .live b {
-  font-size: 3.9cqw;
+  font-size: 3.7cqw;
+  min-width: 0;
+  flex: 1;
+  text-align: right;
+}
+.live .fraction {
+  display: inline-block;
+  width: 3ch;
+  transform-origin: left;
+  text-align: left;
+}
+.live b.wide-rate {
+  font-size: 2.8cqw;
+}
+.live > span {
+  flex: 0 0 6.4cqw;
+}
+.live small {
+  font-size: 2.25cqw;
 }
 .clock {
+  flex: 0 0 19cqw;
+  justify-content: flex-end;
   border-left: 1px solid #4f5759;
   padding-left: 2.7cqw;
   height: 67%;
@@ -426,7 +521,14 @@ main {
   gap: 6px;
   margin-bottom: 9px;
 }
+.legend em {
+  margin-left: auto;
+  font: 500 10px/1 var(--mono);
+  text-transform: uppercase;
+  color: var(--accent);
+}
 .legend span {
+  margin-left: auto;
   display: inline-grid;
   place-items: center;
   color: var(--soft);
@@ -435,6 +537,9 @@ main {
   border-radius: 50%;
   width: 14px;
   height: 14px;
+}
+.legend em + span {
+  margin-left: 0;
 }
 .readings button:hover .legend {
   color: var(--accent);
@@ -465,22 +570,26 @@ main {
 }
 .glass small {
   color: #e0e6e6;
-  font:
-    500 14px 'Gail Rock',
-    monospace;
-  align-self: flex-end;
-  margin-bottom: 6px;
+  font: 500 14px/1 var(--mono);
+  letter-spacing: 0;
+  flex: 0 0 4ch;
+  transform: translateY(0.85em);
+  text-shadow:
+    -0.7px 0 #ff4057aa,
+    0.7px 0 #21cfffaa;
 }
 .digits {
   height: 44px;
+  width: 100%;
   min-width: 0;
-  max-width: 76%;
-  filter: drop-shadow(-0.65px 0 #ff365d99) drop-shadow(0.65px 0 #19cffa99);
+  overflow: visible;
+  filter: drop-shadow(-1.15px 0 #ff365db3) drop-shadow(1.15px 0 #19cffab3);
   opacity: var(--brightness);
 }
 .missing {
-  font-weight: 500;
-  font-size: 17px;
+  flex: 1;
+  text-align: right;
+  font: 500 clamp(12px, 2vw, 17px) var(--mono);
 }
 @media (prefers-reduced-motion: no-preference) {
   .profiles span {
@@ -788,9 +897,7 @@ dialog.advanced {
   color: #dce8e6;
 }
 .trace-title strong {
-  font:
-    600 16px 'Gail Rock',
-    monospace;
+  font: 600 16px var(--mono);
 }
 .chart input {
   display: block;
@@ -811,6 +918,9 @@ dialog.advanced {
   }
   .readings {
     gap: 14px;
+  }
+  .clock {
+    flex-basis: 14cqw;
   }
   .clock small {
     display: none;
@@ -989,8 +1099,11 @@ dialog.advanced {
   .test-options {
     font-size: 13px;
   }
+  .profiles span::before {
+    display: none;
+  }
   .profiles small {
-    font-size: 11px;
+    font-size: 10px;
   }
   .actions {
     gap: 0 8px;
@@ -1017,6 +1130,9 @@ dialog.advanced {
   nav a {
     font-size: 12px;
   }
+  .legend em {
+    font-size: 9px;
+  }
   .brand svg {
     display: none;
   }
@@ -1033,9 +1149,6 @@ dialog.advanced {
 @media (prefers-reduced-motion: reduce) {
   .deck .arrow {
     opacity: 1;
-  }
-  .digits {
-    filter: none;
   }
 }
 
@@ -1078,6 +1191,13 @@ dialog.advanced {
   }
   .strip {
     gap: 1cqw;
+  }
+  .test-page:has(.tracking) .console {
+    gap: 16px;
+  }
+  .test-page:has(.tracking) .readings {
+    margin-top: 14px;
+    padding-top: 12px;
   }
   .tracking progress {
     margin: 13px 0 6px;
@@ -1291,6 +1411,9 @@ dialog.advanced {
   }
   .tracking .history + progress {
     margin: 5px 0;
+  }
+  .clock {
+    flex-basis: 14cqw;
   }
   .clock small {
     display: none;

@@ -13,6 +13,7 @@ import {
   type PassTrace,
 } from '../../presentation/readings';
 import { report } from '../../presentation/method';
+import contract from '../../services/v6/contract.json';
 import type { SpeedTestResult, SpeedUnit } from '../../types/speedtest';
 import type { Direction } from '../../services/measurement-v5';
 import { diagnosticJson } from '../../services/result-v5-text';
@@ -290,6 +291,10 @@ function LatencyView({ run }: { run: RecordView }) {
       <p>
         {r.failures} of {r.attempts} HTTP requests failed.
       </p>
+      <p>
+        Each server needs {contract.minimumPingSamples} replies for a median and{' '}
+        {contract.minimumJitterSamples} for jitter. A dash means too few replies during that stage.
+      </p>
       {r.references.map((ref, i) => (
         <table key={i}>
           <caption>{ref.reference}</caption>
@@ -306,8 +311,8 @@ function LatencyView({ run }: { run: RecordView }) {
             {(['idle', ...directions] as const).map((k) => (
               <tr key={k}>
                 <td>{k}</td>
-                <td>{ms(ref[k].median)}</td>
-                <td>{ms(ref[k].jitter)}</td>
+                <td>{ref[k].median === null ? '—' : ms(ref[k].median)}</td>
+                <td>{ref[k].jitter === null ? '—' : ms(ref[k].jitter)}</td>
                 <td>{ref[k].count}</td>
                 <td>
                   {ref[k].failed} / {ref[k].attempted}

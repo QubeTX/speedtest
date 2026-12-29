@@ -70,7 +70,19 @@ try {
       assert.equal(await optedIn(), false);
       await page.getByRole('button', { name: 'start speed test', exact: true }).click();
       await page.waitForSelector('.deck.download', { timeout: 45000 });
+      const anchors = () =>
+        page.evaluate(() => {
+          const nodes = document.querySelectorAll(
+            '.digits circle, .glass small, .live .fraction, .live > span, .clock',
+          );
+          return Array.from(nodes, (node) => node.getBoundingClientRect().x);
+        });
+      await page.waitForSelector('.live .fraction');
+      await page.evaluate(() => document.fonts.ready);
+      const initial = await anchors();
+      assert.equal(initial.length, 11);
       await page.waitForTimeout(1700);
+      assert.deepEqual(await anchors(), initial, 'Live decimal points, units and timer must stay aligned');
       await page.screenshot({ path: `${out}/web-${name}-live.png`, fullPage: true });
       const rotations = () => page.locator('[data-rotor]').first().getAttribute('transform');
       const start = await rotations();
@@ -80,6 +92,8 @@ try {
         .getByRole('button', { name: 'new test speed test', exact: true })
         .waitFor({ timeout: 95000 });
       await page.screenshot({ path: `${out}/web-${name}-results.png`, fullPage: true });
+      const final = await anchors();
+      assert.deepEqual(final.slice(-8), initial.slice(-8), 'Final digits must use the live meter positions');
       await page.getByRole('button', { name: 'Advanced', exact: true }).click();
       await page.getByRole('heading', { name: 'Advanced', exact: true }).waitFor();
       await fits();
@@ -149,6 +163,22 @@ try {
       assert.deepEqual(await transforms(), before);
       await page.getByRole('button', { name: 'stop speed test', exact: true }).click();
       await page.getByRole('button', { name: 'new test speed test', exact: true }).waitFor();
+      await page.getByRole('button', { name: 'new test speed test', exact: true }).click();
+      await page.evaluate(() => {
+        window.fetch = async () => new Response(null, { status: 429 });
+      });
+      await page.getByRole('button', { name: 'start speed test', exact: true }).click();
+      const retry = page.getByRole('button', { name: 'Retry test', exact: true });
+      await retry.waitFor();
+      assert.equal(await page.locator('.legend em').count(), 4);
+      await page.getByText(/limited requests/).waitFor();
+      await page.evaluate(() => {
+        window.fetch = async () => {
+          throw new Error('Simulated outage');
+        };
+      });
+      await retry.click();
+      await page.getByText(/Check your connection/).waitFor();
       assert.deepEqual(errors, []);
       evidence.push({
         browser: name,
@@ -157,6 +187,8 @@ try {
         errors,
         checks: [
           'complete result and details',
+          'stable decimal points and units',
+          'rate limit, retry and outage',
           'trace inspection',
           'metric dialog and Escape',
           'stop and reset',

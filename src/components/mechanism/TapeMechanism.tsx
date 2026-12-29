@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, useState } from 'react';
 import silver from './deck-silver.svg?raw';
 import graphite from './deck-graphite.svg?raw';
 import { useAppearance } from '../../presentation/Appearance';
-import { currentStep, rate, timing, timer, type Live } from '../../presentation/readings';
+import { currentStep, instrumentText, rate, timing, timer, type Live } from '../../presentation/readings';
 import type { SpeedUnit, TestPhase } from '../../types/speedtest';
 import { drive, type Signal } from './drive';
 
@@ -99,7 +99,13 @@ function Face({ screen, instant }: { screen: Screen; instant: boolean }) {
       {!instant && old !== current && mark(old, true)}
       {mark(screen, false)}
       {!instant && old !== current && (
-        <path key={'line' + screen} className="handoff" d="M24 75H132" stroke="currentColor" strokeWidth="2" />
+        <path
+          key={'line' + screen}
+          className="handoff"
+          d="M24 75H132"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
       )}
     </svg>
   );
@@ -144,11 +150,13 @@ export default function TapeMechanism({
   const ref = useRef<HTMLDivElement>(null);
   const screen: Screen = rewind
     ? 'rewind'
-    : stopped || stopping
-      ? 'stopped'
-      : phase === 'complete' && !status
-        ? 'finishing'
-        : phase;
+    : status === 'Test failed'
+      ? 'error'
+      : stopped || stopping
+        ? 'stopped'
+        : phase === 'complete' && !status
+          ? 'finishing'
+          : phase;
   const { key, value, progress, title, source } = currentStep(p);
   const channel = screen === 'latency' ? 0 : screen === 'download' ? 1 : screen === 'upload' ? 2 : -1;
   const info =
@@ -169,6 +177,7 @@ export default function TapeMechanism({
                     ? 'Finishing…'
                     : title));
   const live = channel === 0 ? timing(p.ping) : channel > 0 ? rate(value, unit) : null;
+  const [whole, fraction] = live ? instrumentText(live.text).split('.') : [];
   const detail = channel > 0 || (screen === 'discovering' && p.step) ? source : '';
   const signal = useRef<Signal>({
     channel,
@@ -209,8 +218,22 @@ export default function TapeMechanism({
               <small>Waiting for data</small>
             ) : (
               <>
-                <b style={{ fontSize: live.text.length > 7 ? '2.4cqw' : undefined }}>{live.text}</b>
-                {live.unit}
+                <b className={unit === 'Kbps' && channel > 0 ? 'wide-rate' : undefined}>
+                  {whole}
+                  {fraction && (
+                    <span
+                      className="fraction"
+                      style={
+                        fraction.length > 2
+                          ? { transform: `scaleX(${3 / (fraction.length + 1)})` }
+                          : undefined
+                      }
+                    >
+                      .{fraction}
+                    </span>
+                  )}
+                </b>
+                <span>{live.unit}</span>
               </>
             )}
           </span>

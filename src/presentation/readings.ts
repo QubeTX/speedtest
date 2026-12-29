@@ -91,12 +91,40 @@ export function readResult(result: SpeedTestResult | null) {
     (t) => t.stopReason === 'byte-limit' && record[t.direction].sustainedMbps === null,
   )?.direction;
   const limited = record.stopReason === 'complete' && limitedDirection !== undefined;
+  const missing = labels.filter((_, i) => values[i] === null);
+  const failed =
+    missing.length === labels.length &&
+    (record.stopReason === 'failed' || record.stopReason === 'complete') &&
+    !limited;
+  const partial = record.stopReason !== 'complete' || missing.length > 0;
+  function explain(run: RecordView) {
+    if (!partial) return '';
+    if (failed) {
+      return run.jobs?.some((j) => j.reason?.includes('429'))
+        ? 'A test server limited requests. Wait a few minutes before retrying.'
+        : 'No test server returned enough data. Check your connection and try again.';
+    }
+    if (run.stopReason === 'background') return 'The page was hidden. Keep this tab visible during the test.';
+    if (run.stopReason === 'network-change') return 'Your connection changed. Retry when it’s stable.';
+    if (run.stopReason !== 'complete') return stopLabels[run.stopReason] + '.';
+    if (missing.length === 1 && missing[0] === 'Jitter' && run.latency?.references) {
+      const count = Math.max(0, ...run.latency.references.map((r) => r.idle.count));
+      return `Jitter needs ${contract.minimumJitterSamples} idle replies from one server. The most any server returned was ${count}.`;
+    }
+    return 'Too few samples for ' + missing.join(', ').toLowerCase() + '. See Advanced for details.';
+  }
   return {
     record,
+    failed,
+    explanation: explain(record),
     values,
     limitedDirection,
-    status: limited ? 'Limited results' : stopLabels[record.stopReason],
-    partial: record.stopReason !== 'complete' || values.includes(null),
+    status: failed
+      ? 'Test failed'
+      : record.stopReason === 'complete' && partial
+        ? 'Limited results'
+        : stopLabels[record.stopReason],
+    partial,
   };
 }
 export function numberText(value: number) {
@@ -104,6 +132,11 @@ export function numberText(value: number) {
   const digits = Math.min(12, Math.max(2, 1 - Math.floor(Math.log10(Math.abs(value)))));
   const rounded = +value.toFixed(digits);
   return rounded === 0 ? value.toExponential(1) : String(rounded);
+}
+// Keep ordinary instrument readings on a two-place scale without rounding
+// small, positive values to a false zero. Reports retain their own precision.
+export function instrumentText(text: string) {
+  return /^\d+(\.\d{1,2})?$/.test(text) ? Number(text).toFixed(2) : text;
 }
 export function rate(value: Value, preference: SpeedUnit = 'auto') {
   const unit =

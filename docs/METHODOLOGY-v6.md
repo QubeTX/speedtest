@@ -30,10 +30,12 @@ On [M-Lab MSAK](https://www.measurementlab.net/tests/msak/) and [NDT7](https://w
 
 | Profile | Base schedule | Additional checks | Safety limits |
 | --- | --- | --- | --- |
-| Quick | About 40–60 seconds on ordinary paths. Up to 20 warmed idle samples per reference, 10 seconds per network and direction. Cloudflare plus MSAK with consent, otherwise Clouvider when available. | Try the already probed alternate on a missing direction. Recheck the fastest usable route per direction for eight seconds. | 90 seconds, 5 GB |
+| Quick | About 40–60 seconds on ordinary paths. Up to 20 warmed idle samples per reference, 10 seconds per network and direction. Cloudflare plus MSAK with consent, otherwise Clouvider when available. | Try the already probed alternate on a missing direction. Retry one transient HTTP failure per still-missing direction. Recheck the fastest usable route per direction for eight seconds. Allow a third pass if the first confirmation fails in transit or does not agree. | 90 seconds, 5 GB |
 | Deep | Usually a few minutes. Up to 40 idle samples per reference. Two 12-second transfers per eligible network and direction, reversing network order for round two. | A third pass on unstable or incomplete pairs. NDT7 is a separate single-stream diagnostic with consent. | 600 seconds, 20 GB |
 
 The HTTP references are Cloudflare and LibreSpeed on Clouvider. Deep can add CacheFly, Vultr and a validated Netflix endpoint for downloads. These paths can disagree or fail browser access checks. Netflix and Cloudflare measurements can overlap public comparison sites. Any contacted service can see the client's public IP. Supplemental service availability and permission to sustain traffic need review before release.
+
+Idle probes can replace up to three missed replies inside the original time window. Three initial failures stop probing that reference. A run that finishes with no qualifying readings is reported as failed.
 
 During base passes, reserve 25% of the remaining budget for upload or 50% for download only while that direction lacks a qualifying reading and has another eligible base pass, including a possible Quick fallback. Upload bytes count against the cap at dispatch and toward the measured counter after confirmation. The last allocation can finish within its transfer deadline. Budgets cover synthetic payload. In-flight frames, request overhead, probes and third-party diagnostics can add network usage. A limit too small to support the warm-up and measurement can produce a partial result.
 

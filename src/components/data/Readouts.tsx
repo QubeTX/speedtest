@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { formatValue, labels, rate, timing } from '../../presentation/readings';
+import { memo, useState } from 'react';
+import { formatValue, instrumentText, labels, rate, timing, type Live } from '../../presentation/readings';
 import { comparison, usBenchmark } from '../../presentation/benchmarks';
 import type { SpeedUnit } from '../../types/speedtest';
 import { Dialog } from '../../presentation/Controls';
@@ -65,37 +65,62 @@ const strokes = [
   'M3 2L6 7V23L3 26L1 24V4Z',
   'M3 27L6 24.7H24L27 27L24 29.3H6Z',
 ];
-function Digits({ text }: { text: string }) {
+// Equal-width seven-segment cells. Empty positions stay in the glass so
+// changes to the integer length never move the point or the unit.
+const Digits = memo(function Digits({ text, places }: { text: string; places: number }) {
   if (!/^[0-9.\-]+$/.test(text)) return <span className="missing">{text}</span>;
-  let x = 0;
-  const pieces = [...text].map((digit, i) => {
-    const at = x;
-    x += digit === '.' ? 8 : 34;
-    return digit === '.' ? (
-      <circle key={i} cx={at + 1} cy="50.5" r="2.8" />
-    ) : (
-      <g key={i} transform={'translate(' + at + ' 0)'}>
+  const [whole, fraction = ''] = instrumentText(text).split('.');
+  const width = places * 34 + 8 + 2 * 34;
+  const cells = (part: string) =>
+    [...part].map((digit, i) => (
+      <g key={i} transform={`translate(${i * 34} 0)`}>
         {strokes.map((path, j) => (
-          <path key={path} d={path} opacity={(pins[+digit] ?? 'g').includes('abcdefg'[j]) ? 1 : 0.047} />
+          <path
+            key={path}
+            d={path}
+            opacity={(digit === ' ' ? '' : (pins[+digit] ?? 'g')).includes('abcdefg'[j]) ? 1 : 0.047}
+          />
         ))}
       </g>
-    );
-  });
+    ));
+  // Unusually long values fit their own side of the decimal independently.
+  const left = Math.min(1, places / whole.length);
+  const right = Math.min(1, 2 / fraction.length);
   return (
-    <svg aria-hidden="true" className="digits" viewBox={'0 0 ' + (x - 4) + ' 54'} fill="currentColor">
-      {pieces}
+    <svg aria-hidden="true" className="digits" viewBox={`0 0 ${width} 54`} fill="currentColor">
+      <g transform={`translate(0 ${27 * (1 - left)}) scale(${left})`}>{cells(whole.padStart(places))}</g>
+      <circle cx={places * 34 + 1} cy="50.5" r="2.8" opacity={fraction ? 1 : 0.047} />
+      <g transform={`translate(${places * 34 + 8} ${27 * (1 - right)}) scale(${right})`}>
+        {cells(fraction.padEnd(2))}
+      </g>
     </svg>
   );
-}
-export default function Readouts({ values, unit }: { values?: (number | null)[]; unit: SpeedUnit }) {
+});
+
+export default function Readouts({
+  values,
+  unit,
+  live,
+}: {
+  values?: (number | null)[];
+  unit: SpeedUnit;
+  live?: Live;
+}) {
+  const preview = live && [live.downloadSpeed, live.uploadSpeed, live.ping, live.jitter];
   const [explain, set] = useState<number | null>(null);
   return (
     <>
-      <div className="readings" role="group" aria-label="Composite results">
+      <div className="readings" role="group" aria-label={live ? 'Live readings' : 'Composite results'}>
         {labels.map((label, i) => {
-          const value = values?.[i] ?? null;
+          const value = values?.[i] ?? preview?.[i] ?? null;
           const reading = i < 2 ? rate(value, unit) : timing(value);
-          const word = values ? reading.text + (value === null ? '' : ' ' + reading.unit) : 'Pending';
+          const word =
+            value !== null
+              ? (live ? 'Live ' : '') + reading.text + ' ' + reading.unit
+              : values
+                ? 'Unavailable'
+                : 'Pending';
+          const places = i >= 2 ? 3 : unit === 'Kbps' ? 7 : unit === 'Mbps' ? 4 : 3;
           return (
             <button
               key={label}
@@ -108,11 +133,13 @@ export default function Readouts({ values, unit }: { values?: (number | null)[];
             >
               <span className="legend">
                 {label}
+                {values && value === null && <em>No reading</em>}
+                {live && value !== null && <em>Live</em>}
                 <span aria-hidden="true">i</span>
               </span>
               <span className="glass">
-                <Digits text={values ? reading.text : '---'} />
-                {(!values || value !== null) && <small>{reading.unit}</small>}
+                <Digits places={places} text={value !== null ? reading.text : '---'} />
+                <small>{reading.unit}</small>
               </span>
               <span className="sr">{word}</span>
             </button>

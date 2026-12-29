@@ -8,6 +8,7 @@ const mock = vi.hoisted(() => ({
   locate: vi.fn(),
   calls: [] as Job[],
   failed: false,
+  adjust: null as null | ((trace: Trace) => void),
   hook: null as null | (() => void),
 }));
 vi.mock('../acquisition-v5', async (load) => {
@@ -47,6 +48,7 @@ vi.mock('../v6/collect', async (load) => {
         maxGapMs: 500,
         points: Array.from({ length: 21 }, (_, i) => ({ t: 500 * i, bytes: speed * i * 62500 })),
       };
+      mock.adjust?.(trace);
       mock.hook?.();
       return trace;
     },
@@ -63,6 +65,7 @@ beforeEach(() => {
   });
   mock.calls = [];
   mock.failed = false;
+  mock.adjust = null;
   mock.hook = null;
   mock.locate.mockReset().mockImplementation(async (key: string) => ({
     machine: key,
@@ -100,6 +103,59 @@ describe('v6 orchestration and report', () => {
     expect(formatV6Result(result)).toContain('Download 20.00 Mbps');
     expect(result.v6).toBe(result.measurement);
     expect(result.packetLoss).toBeNull();
+  });
+  it('replaces missed idle probes without relaxing the jitter threshold', async () => {
+    let calls = 0;
+    vi.stubGlobal('fetch', async () => new Response(null, { status: ++calls === 7 ? 503 : 200 }));
+    const { r } = await exercise();
+    expect(r.latency.references.map((ref) => ref.idle.count)).toEqual([20, 20]);
+    expect(r.latency.failures).toBe(1);
+    expect(r.latency.jitter).toBe(0);
+  });
+  it('bounds repeated failures and leaves missing readings null', async () => {
+    const fetch = vi.fn(async () => {
+      throw new Error('offline');
+    });
+    vi.stubGlobal('fetch', fetch);
+    mock.adjust = (t) => Object.assign(t, { stopReason: 'failed', reason: 'Transfer failed' });
+    const { r } = await exercise();
+    expect(fetch).toHaveBeenCalledTimes(8);
+    expect(r.jobs).toHaveLength(6);
+    expect(r.stopReason).toBe('failed');
+    expect(r.download.sustainedMbps).toBeNull();
+    expect(r.upload.sustainedMbps).toBeNull();
+    expect(r.latency.ping).toBeNull();
+  });
+  it('recovers only the missing direction, with a distinct confirmation pass', async () => {
+    mock.adjust = (t) => {
+      if (t.direction === 'upload' && t.pass === 1)
+        Object.assign(t, { stopReason: 'failed', reason: 'HTTP 503' });
+    };
+    const { r } = await exercise();
+    expect(r.jobs.filter((j) => j.direction === 'upload').map((j) => j.pass)).toEqual([1, 1, 2, 3]);
+    expect(r.jobs.filter((j) => j.direction === 'download').map((j) => j.pass)).toEqual([1, 1, 2]);
+    expect(r.upload.ceilingMbps).toBe(20);
+  });
+  it('only breaks a tie after both confirmations and preserves the base average', async () => {
+    mock.adjust = (t) => {
+      if (t.direction === 'download' && t.pass === 2) t.points.forEach((p) => (p.bytes *= 2));
+    };
+    const { r } = await exercise();
+    expect(r.jobs.slice(4).map((j) => [j.direction, j.pass])).toEqual([
+      ['download', 2],
+      ['upload', 2],
+      ['download', 3],
+    ]);
+    expect(r.download.fastest?.runs).toEqual([20, 40, 20]);
+    expect(r.download.ceilingMbps).toBe(20);
+    expect(r.download.sustainedMbps).toBe(20);
+  });
+  it('never promotes a spike when all three passes disagree', async () => {
+    mock.adjust = (t) => t.points.forEach((p) => (p.bytes *= t.pass));
+    const { r } = await exercise();
+    expect(r.jobs).toHaveLength(8);
+    expect(r.download.ceilingMbps).toBeNull();
+    expect(r.upload.ceilingMbps).toBeNull();
   });
   it('rechecks consent before discovery and never starts a revoked provider', async () => {
     await exercise({ profile: 'full', consent: true, consentActive: () => false });

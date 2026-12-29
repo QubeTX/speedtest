@@ -10,7 +10,7 @@ const panels = import.meta.glob('../components/mechanism/*.svg', {
 
 describe('paper and instrument finishes', () => {
   it('keeps a warm light canvas and avoids pure white in the instrument and controls', () => {
-    expect(foundation).toContain('--bg: #faf8f2');
+    expect(foundation).toContain('--bg: #faf8f3');
     // Increasing brightness on a whole button clips its light lettering to white.
     expect(instrument).not.toMatch(/\.\S+-key:hover\s*\{[^}]*brightness\(/);
     expect(Object.keys(panels).length).toBeGreaterThanOrEqual(6);
