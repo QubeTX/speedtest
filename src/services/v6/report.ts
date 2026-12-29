@@ -1,10 +1,11 @@
 import type { SpeedTestResult } from '../../types/speedtest';
 import { diagnosticJson } from '../result-v5-text';
+import { reportNumber } from '../report-number';
 import contract from './contract.json';
 import guide from './guide.json';
 
-export const rate = (v: number | null) => (v === null ? 'Unavailable' : v.toFixed(2) + ' Mbps');
-export const ms = (v: number | null) => (v === null ? 'Unavailable' : v.toFixed(2) + ' ms');
+export const rate = (v: number | null) => (v === null ? 'Unavailable' : reportNumber(v, 2) + ' Mbps');
+export const ms = (v: number | null) => (v === null ? 'Unavailable' : reportNumber(v, 2) + ' ms');
 export function formatV6Result(result: SpeedTestResult) {
   const r = result.v6!;
   const lines = [

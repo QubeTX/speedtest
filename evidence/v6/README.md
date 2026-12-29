@@ -31,9 +31,15 @@ These are development observations, including runs from different revisions duri
 
 The experimental weighting model resamples complete passes and four-interval circular blocks 512 times using seed 4127. It adds between-path variance, normalizes, shrinks halfway toward equal shares and caps the largest final weight at 70% by redistributing excess. Missing variance or fewer than three networks returns equal shares. Neither this model nor the old provider priors enter production. Synthetic 100/100/40, 80/80/32 and recovery inputs produced 80, 64 and 80 Mbps. This is an arithmetic check of a 20% step. It is not an independent field trial.
 
-## Browser checks
+## Integrated UI checks
 
-[Browser records](browser.json) include Quick in Chromium, Firefox and WebKit and Deep in Chromium. The local fixture uses 20/20 and 40/5 Mbps paths, two response-time references, no M-Lab, and blocked external endpoints. The expected composites are about 30/12.5 Mbps and 24 ms idle response time. Checks cover four headline readings, report export, keyboard interaction, mobile-width layout, desktop fit, reset and cancellation. These are browser engines on the Mac. They do not stand in for physical phones or the forthcoming combined UI.
+The redesigned interface at `a09a178` and v6 engine at `619b6d7` were combined locally. [The integrated browser records](integration/browser.json) contain three Quick runs and one Deep run. Both HTTP fixture sources contributed in both directions, with four composite readings, source weights, pass scrubbing, latency, copied v6 diagnostics, reset and stop checked. On the same Mac all four completed with no page errors. The fixture blocks external destinations and uses no live M-Lab data.
+
+[The motion smoke check](integration/animation-impact-browser.json) uses the same deck, live phase and metrics in both arms. The system motion preference is the only deliberate change. Both start with the tape halfway wound to allow either direction of travel. Actual SVG rotor transforms must change only in the animated arm. This is one pair per direction at normal CPU speed, with concurrent browser checks, so it verifies the harness and does not establish a performance bound. The full motion study remains separate. Serve the Vite development build at port 5175 and use `SQX_METHOD=6 PAIRS=4 node scripts/validate-animation-impact.mjs` to repeat. Default output is `.bench.local/motion-v6`. Set `CHANNEL=chrome` to use installed Chrome, `SQX_OUT` for a different output directory, or `SQX_METHOD=5` to measure the v5 collector with the same UI.
+
+## Pre-integration browser checks
+
+[Browser records](browser.json) include Quick in Chromium, Firefox and WebKit and Deep in Chromium. The local fixture uses 20/20 and 40/5 Mbps paths, two response-time references, no M-Lab, and blocked external endpoints. The expected composites are about 30/12.5 Mbps and 24 ms idle response time. Checks cover four headline readings, report export, keyboard interaction, mobile-width layout, desktop fit, reset and cancellation. These are browser engines on the Mac. They do not stand in for physical phones or the final combined UI.
 
 The [motion comparison](animation-impact-browser.json) alternates motion on and off in two matched pairs for each direction at normal and fourfold CPU throttling. Absolute median differences in fixture delivery were under 0.3% in all four groups. Recheck the final UI. A throttled CPU is only a scheduling stress test.
 

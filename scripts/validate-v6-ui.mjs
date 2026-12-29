@@ -61,13 +61,21 @@ async function exercise(name, profile) {
     );
     await page.goto(base);
     const tap = (label) => page.getByRole('button', { name: label, exact: true }).click();
-    if (profile === 'full') await page.getByRole('radio', { name: /Deep/i }).click();
+    await page.getByText('40–60 sec', { exact: true }).first().waitFor();
+    if (profile === 'full') await page.locator('.profiles label').filter({ hasText: 'Deep' }).click();
     await tap('start speed test');
     await page.getByRole('button', { name: 'Advanced', exact: true }).waitFor({ timeout: 185000 });
-    const metrics = await page.locator('.v5-metrics button').allTextContents();
+    const metrics = await page
+      .getByRole('group', { name: 'Composite results' })
+      .getByRole('button')
+      .evaluateAll((buttons) => buttons.map((b) => b.getAttribute('aria-label')));
+    assert.deepEqual(
+      metrics.map((s) => s.split(',')[0]),
+      ['download', 'upload', 'ping', 'jitter'],
+    );
     assert.equal(metrics.length, 4);
     assert.ok(
-      metrics.every((s) => !/—|repeatable|cloudflare|clouvider/i.test(s)),
+      metrics.every((s) => !/—|unavailable|pending|repeatable|cloudflare|clouvider/i.test(s)),
       JSON.stringify(metrics),
     );
     await tap('Advanced');
@@ -80,14 +88,22 @@ async function exercise(name, profile) {
           [...document.querySelectorAll('dialog[open]')].every((d) => d.scrollWidth <= d.clientWidth + 1),
       );
     assert.ok(await fits());
-    await dialog.getByRole('button', { name: 'Upload', exact: true }).click();
-    await dialog.locator('.sq-passes button:enabled').first().click();
-    await dialog.getByRole('slider').press('ArrowRight');
+    const tabs = dialog.getByRole('group', { name: 'Measurement', exact: true });
+    await tabs.getByRole('button', { name: 'Upload', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Clouvider', exact: true }).click();
+    await dialog.getByRole('button', { name: /Pass 1 · Base/ }).click();
+    const scrubber = dialog.getByLabel('Inspect recorded throughput sample');
+    await scrubber.press('ArrowRight');
+    assert.equal(await scrubber.inputValue(), '1');
+    assert.equal(await dialog.locator('.sources tbody tr').count(), 2);
     await dialog.getByRole('button', { name: 'Latency', exact: true }).click();
     assert.ok(await fits());
     await tap('Copy report');
     const report = await page.evaluate(() => window.testReport);
-    const { record } = JSON.parse(report.slice(report.indexOf('{')));
+    const { version, record } = JSON.parse(report.slice(report.indexOf('{')));
+    assert.equal(version, '6.0');
+    assert.equal(record.upload.contributors.length, 2);
+    assert.ok(record.upload.contributors.every((c) => c.weight === 0.5));
     assert.equal(record.consent, false);
     assert.ok(
       record.download.sustainedMbps > 26 && record.download.sustainedMbps < 34,
@@ -106,9 +122,10 @@ async function exercise(name, profile) {
       .getByRole('button', { name: /stop speed test/i })
       .first()
       .click();
+    await page.getByText('Test stopped', { exact: true }).first().waitFor();
     await page.getByRole('button', { name: 'Advanced', exact: true }).waitFor();
     assert.deepEqual(issues, []);
-    runs.push({ name, profile, metrics, record, issues });
+    runs.push({ name, browserVersion: browser.version(), profile, metrics, record, issues });
     console.log(name, profile, metrics, record.stopReason);
   } finally {
     await browser.close();

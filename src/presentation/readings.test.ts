@@ -1,6 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import { initialProgress, type SpeedTestResult } from '../types/speedtest';
 import { currentStep, readResult, formatValue, intervals, type Live, type PassTrace } from './readings';
+import { estimate, guide, profiles, report } from './method';
+import { scoreDirection, scoreProbes, type RunRecord } from '../services/v6/score';
+import { USE_V6, createProvider } from '../services/provider-factory';
+import { V6Provider } from '../services/v6/engine';
+import { V5Provider } from '../services/engine-v5';
 import { pose, route, numericLight, lamp, move } from '../components/mechanism/transport';
 
 describe('instrument contract', () => {
@@ -37,9 +42,54 @@ describe('instrument contract', () => {
     expect(readResult(sample('byte-limit', null, 1, 0, 0))?.values).toEqual([null, 1, 0, 0]);
     expect(readResult(sample('complete', 0, 0, 0, 0))?.partial).toBe(false);
     const older = sample('complete', 0, 0, 0, 0);
-    expect(readResult({ ...older, v6: undefined, latencyStats: undefined } as SpeedTestResult)?.values).toEqual(
-      [333, 222, null, null],
-    );
+    expect(
+      readResult({ ...older, v6: undefined, latencyStats: undefined } as SpeedTestResult)?.values,
+    ).toEqual([333, 222, null, null]);
+  });
+  it('selects matching limits, guide and active provider', () => {
+    expect(createProvider('both')).toBeInstanceOf(USE_V6 ? V6Provider : V5Provider);
+    expect(guide.version).toContain(USE_V6 ? '6.0' : '5.0');
+    expect(profiles.full.capMs).toBe(USE_V6 ? 600000 : 300000);
+    expect(estimate('fast')).toBe(USE_V6 ? '40–60 sec' : 'Up to 90 sec');
+  });
+  it('exports the recorded version and retains tiny readings, missing values and signed deltas', () => {
+    const record: RunRecord = {
+      runId: 'test',
+      consent: false,
+      jobs: [],
+      probes: [],
+      traces: [],
+      primaryProviders: { download: [], upload: [] },
+      bytesTransferred: 1,
+      budgetBytes: 1,
+      byteLimit: 1000,
+      elapsedMs: 8000,
+      stopReason: 'cancelled',
+      download: { ...scoreDirection([], 'download'), sustainedMbps: 0.00025 },
+      upload: scoreDirection([], 'upload'),
+      latency: {
+        ...scoreProbes([]),
+        ping: 0,
+        jitter: 0.00004,
+        download: { ms: 0.00023, delta: -0.00021, references: ['local'] },
+      },
+    };
+    const result = {
+      ...sample('cancelled', null, null, null, null),
+      v6: record,
+      measurement: { ...record, upload: { ...record.upload, sustainedMbps: 42 } },
+    };
+    const current = report(result);
+    expect(current).toContain('method 6.0');
+    expect(current).toContain('Download 0.00025 Mbps');
+    expect(current).toContain('Upload Unavailable');
+    expect(current).toContain('Ping 0.00 ms');
+    expect(current).toContain('Jitter 0.00004 ms');
+    expect(current).toContain('change -0.00021 ms');
+    const history = report({ ...result, v6: undefined });
+    expect(history).toContain('Methodology 5.0');
+    expect(history).toContain('Download speed: 0.00025 Mbps');
+    expect(history).toContain('Upload speed: 42.0 Mbps');
   });
   it('keeps fractions and separates genuine zero from missing values', () => {
     expect(formatValue(0, 'auto')).toBe('0 Mbps');
@@ -69,7 +119,9 @@ describe('instrument contract', () => {
       value: null,
     });
     expect(currentStep({ ...p, phase: 'discovering' }).value).toBeNull();
-    expect(currentStep({ ...p, step: { ...p.step, purpose: 'diagnostic' } }).title).toBe('Comparing download');
+    expect(currentStep({ ...p, step: { ...p.step, purpose: 'diagnostic' } }).title).toBe(
+      'Comparing download',
+    );
   });
   it('plots measured intervals, preserving zero and breaking at invalid samples', () => {
     const trace = {

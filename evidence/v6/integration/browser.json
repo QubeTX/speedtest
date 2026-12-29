@@ -1,0 +1,4955 @@
+[
+  {
+    "name": "chromium",
+    "browserVersion": "153.0.8010.12",
+    "profile": "fast",
+    "metrics": [
+      "download, 30.05 Mbps. Show metric explanation",
+      "upload, 12.59 Mbps. Show metric explanation",
+      "ping, 24.65 ms. Show metric explanation",
+      "jitter, 0.96 ms. Show metric explanation"
+    ],
+    "record": {
+      "runId": "my8da52p-gc15ljm1ing",
+      "consent": false,
+      "jobs": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 2092.699999988079,
+          "traceIndex": 0,
+          "endedMs": 12093.399999976158
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 12297.800000011921,
+          "traceIndex": 1,
+          "endedMs": 22298.899999976158
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 22500.399999976158,
+          "traceIndex": 2,
+          "endedMs": 32500.80000001192
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 32702.100000023842,
+          "traceIndex": 3,
+          "endedMs": 42708.10000002384
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "confirm",
+          "durationMs": 8000,
+          "startedMs": 42915.60000002384,
+          "traceIndex": 4,
+          "endedMs": 50916.30000001192
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "confirm",
+          "durationMs": 8000,
+          "startedMs": 51117.89999997616,
+          "traceIndex": 5,
+          "endedMs": 59118.69999998808
+        }
+      ],
+      "traces": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "atl.speedtest.clouvider.net",
+          "endpoint": "https://atl.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.5,
+              "bytes": 2424832
+            },
+            {
+              "t": 1001.3000000119209,
+              "bytes": 4915200
+            },
+            {
+              "t": 1501.300000011921,
+              "bytes": 7405568
+            },
+            {
+              "t": 2001.1000000238419,
+              "bytes": 9895936
+            },
+            {
+              "t": 2500.300000011921,
+              "bytes": 12386304
+            },
+            {
+              "t": 3000.300000011921,
+              "bytes": 14942208
+            },
+            {
+              "t": 3500.7000000476837,
+              "bytes": 17367040
+            },
+            {
+              "t": 4001.400000035763,
+              "bytes": 19922944
+            },
+            {
+              "t": 4501.300000011921,
+              "bytes": 22413312
+            },
+            {
+              "t": 5004.100000023842,
+              "bytes": 24903680
+            },
+            {
+              "t": 5501.200000047684,
+              "bytes": 27394048
+            },
+            {
+              "t": 6000.700000047684,
+              "bytes": 29884416
+            },
+            {
+              "t": 6500.400000035763,
+              "bytes": 32440320
+            },
+            {
+              "t": 7000.400000035763,
+              "bytes": 34930688
+            },
+            {
+              "t": 7500.900000035763,
+              "bytes": 37421056
+            },
+            {
+              "t": 8003.100000023842,
+              "bytes": 39911424
+            },
+            {
+              "t": 8503.400000035763,
+              "bytes": 42401792
+            },
+            {
+              "t": 9003.600000023842,
+              "bytes": 44892160
+            },
+            {
+              "t": 9500.200000047684,
+              "bytes": 47448064
+            },
+            {
+              "t": 10000.400000035763,
+              "bytes": 49938432
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 502.80000001192093
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "atl.speedtest.clouvider.net",
+          "endpoint": "https://atl.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501,
+              "bytes": 245760
+            },
+            {
+              "t": 1000.8000000119209,
+              "bytes": 591575
+            },
+            {
+              "t": 1500.9000000357628,
+              "bytes": 848405
+            },
+            {
+              "t": 2000.9000000357628,
+              "bytes": 1151240
+            },
+            {
+              "t": 2500.300000011921,
+              "bytes": 1519299
+            },
+            {
+              "t": 3000.100000023842,
+              "bytes": 1766680
+            },
+            {
+              "t": 3500.5,
+              "bytes": 2134841
+            },
+            {
+              "t": 4000.600000023842,
+              "bytes": 2409919
+            },
+            {
+              "t": 4500.800000011921,
+              "bytes": 2749313
+            },
+            {
+              "t": 5000.600000023842,
+              "bytes": 3022394
+            },
+            {
+              "t": 5500.600000023842,
+              "bytes": 3370404
+            },
+            {
+              "t": 6000.800000011921,
+              "bytes": 3710451
+            },
+            {
+              "t": 6501,
+              "bytes": 3979896
+            },
+            {
+              "t": 7000.700000047684,
+              "bytes": 4235230
+            },
+            {
+              "t": 7500.300000011921,
+              "bytes": 4583295
+            },
+            {
+              "t": 8001.200000047684,
+              "bytes": 4925692
+            },
+            {
+              "t": 8500.900000035763,
+              "bytes": 5171485
+            },
+            {
+              "t": 9000.300000011921,
+              "bytes": 5600728
+            },
+            {
+              "t": 9500.900000035763,
+              "bytes": 5850061
+            },
+            {
+              "t": 10001,
+              "bytes": 6102509
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 6302038,
+          "maxGapMs": 501
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.10000002384186,
+              "bytes": 1179648
+            },
+            {
+              "t": 1001.4000000357628,
+              "bytes": 2458752
+            },
+            {
+              "t": 1501,
+              "bytes": 3703936
+            },
+            {
+              "t": 2000.7000000476837,
+              "bytes": 4949120
+            },
+            {
+              "t": 2500.900000035763,
+              "bytes": 6196608
+            },
+            {
+              "t": 3001.600000023842,
+              "bytes": 7441792
+            },
+            {
+              "t": 3500.5,
+              "bytes": 8686976
+            },
+            {
+              "t": 4001.7000000476837,
+              "bytes": 9932160
+            },
+            {
+              "t": 4501.5,
+              "bytes": 11206011
+            },
+            {
+              "t": 5000.600000023842,
+              "bytes": 12451195
+            },
+            {
+              "t": 5500.700000047684,
+              "bytes": 13696379
+            },
+            {
+              "t": 6000.900000035763,
+              "bytes": 14941563
+            },
+            {
+              "t": 6500.900000035763,
+              "bytes": 16192973
+            },
+            {
+              "t": 7001.100000023842,
+              "bytes": 17438157
+            },
+            {
+              "t": 7501,
+              "bytes": 18683341
+            },
+            {
+              "t": 8000.600000023842,
+              "bytes": 19928525
+            },
+            {
+              "t": 8500.800000011921,
+              "bytes": 21191556
+            },
+            {
+              "t": 9001.700000047684,
+              "bytes": 22436740
+            },
+            {
+              "t": 9500.5,
+              "bytes": 23681924
+            },
+            {
+              "t": 10000.300000011921,
+              "bytes": 24992644
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 501.2000000476837
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.5,
+              "bytes": 1032192
+            },
+            {
+              "t": 1000.7999999523163,
+              "bytes": 2332966
+            },
+            {
+              "t": 1501.3999999761581,
+              "bytes": 3644043
+            },
+            {
+              "t": 2001.0999999642372,
+              "bytes": 4655068
+            },
+            {
+              "t": 2505.5,
+              "bytes": 5997808
+            },
+            {
+              "t": 3006.2999999523163,
+              "bytes": 7273662
+            },
+            {
+              "t": 3500.899999976158,
+              "bytes": 8294915
+            },
+            {
+              "t": 4001.599999964237,
+              "bytes": 9572265
+            },
+            {
+              "t": 4500.699999988079,
+              "bytes": 10871257
+            },
+            {
+              "t": 5001,
+              "bytes": 12172547
+            },
+            {
+              "t": 5501.099999964237,
+              "bytes": 13471705
+            },
+            {
+              "t": 6001.799999952316,
+              "bytes": 14772234
+            },
+            {
+              "t": 6501.199999988079,
+              "bytes": 16061519
+            },
+            {
+              "t": 7001.099999964237,
+              "bytes": 17394486
+            },
+            {
+              "t": 7501.299999952316,
+              "bytes": 18367187
+            },
+            {
+              "t": 8001.599999964237,
+              "bytes": 19659581
+            },
+            {
+              "t": 8501.399999976158,
+              "bytes": 20975179
+            },
+            {
+              "t": 9000.399999976158,
+              "bytes": 22257970
+            },
+            {
+              "t": 9503.799999952316,
+              "bytes": 23526381
+            },
+            {
+              "t": 10006,
+              "bytes": 24904183
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 25600637,
+          "maxGapMs": 504.4000000357628
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "confirm",
+          "route": "atl.speedtest.clouvider.net",
+          "endpoint": "https://atl.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 500.69999998807907,
+              "bytes": 2555904
+            },
+            {
+              "t": 1001.0999999642372,
+              "bytes": 5046272
+            },
+            {
+              "t": 1500.3999999761581,
+              "bytes": 7536640
+            },
+            {
+              "t": 2000.8999999761581,
+              "bytes": 10027008
+            },
+            {
+              "t": 2501,
+              "bytes": 12582912
+            },
+            {
+              "t": 3000.5,
+              "bytes": 15073280
+            },
+            {
+              "t": 3501.399999976158,
+              "bytes": 17563648
+            },
+            {
+              "t": 4000.599999964237,
+              "bytes": 20054016
+            },
+            {
+              "t": 4500.5,
+              "bytes": 22544384
+            },
+            {
+              "t": 5000.799999952316,
+              "bytes": 25100288
+            },
+            {
+              "t": 5501,
+              "bytes": 27525120
+            },
+            {
+              "t": 6000.699999988079,
+              "bytes": 30081024
+            },
+            {
+              "t": 6500.699999988079,
+              "bytes": 32571392
+            },
+            {
+              "t": 7000.599999964237,
+              "bytes": 35061760
+            },
+            {
+              "t": 7500.799999952316,
+              "bytes": 37552128
+            },
+            {
+              "t": 8000.599999964237,
+              "bytes": 40042496
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 500.89999997615814
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "confirm",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.2000000476837,
+              "bytes": 1032192
+            },
+            {
+              "t": 1001.5,
+              "bytes": 2330049
+            },
+            {
+              "t": 1501.4000000357628,
+              "bytes": 3655275
+            },
+            {
+              "t": 2000.800000011921,
+              "bytes": 4935128
+            },
+            {
+              "t": 2501.100000023842,
+              "bytes": 6192384
+            },
+            {
+              "t": 3001.300000011921,
+              "bytes": 7140745
+            },
+            {
+              "t": 3501,
+              "bytes": 8481074
+            },
+            {
+              "t": 4000.800000011921,
+              "bytes": 9779971
+            },
+            {
+              "t": 4501.400000035763,
+              "bytes": 11074935
+            },
+            {
+              "t": 5000.800000011921,
+              "bytes": 12357561
+            },
+            {
+              "t": 5500.800000011921,
+              "bytes": 13603780
+            },
+            {
+              "t": 6001.100000023842,
+              "bytes": 14940098
+            },
+            {
+              "t": 6501.200000047684,
+              "bytes": 16190183
+            },
+            {
+              "t": 7001.600000023842,
+              "bytes": 17218108
+            },
+            {
+              "t": 7501.400000035763,
+              "bytes": 18453703
+            },
+            {
+              "t": 8000.700000047684,
+              "bytes": 19781749
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 20399159,
+          "maxGapMs": 501.2000000476837
+        }
+      ],
+      "probes": [
+        {
+          "reference": "speed.cloudflare.com",
+          "samples": {
+            "idle": [
+              13.200000047683716,
+              12.5,
+              15.599999964237213,
+              12.5,
+              13.400000035762787,
+              13.400000035762787,
+              13.099999964237213,
+              13,
+              13.399999976158142,
+              13,
+              12.399999976158142,
+              13,
+              13.899999976158142,
+              13.699999988079071,
+              13,
+              12.199999988079071,
+              13.099999964237213,
+              13.799999952316284,
+              13.899999976158142,
+              12.800000011920929
+            ],
+            "download": [
+              13.800000011920929,
+              13.199999988079071,
+              12.899999976158142,
+              13.099999964237213,
+              13.100000023841858,
+              13,
+              12.300000011920929,
+              12.600000023841858,
+              13.299999952316284,
+              12.800000011920929,
+              12.599999964237213,
+              13.800000011920929,
+              13.900000035762787,
+              12.900000035762787,
+              12.600000023841858,
+              13.400000035762787,
+              12.299999952316284,
+              13.800000011920929,
+              13.299999952316284,
+              12.900000035762787,
+              13.600000023841858,
+              12.799999952316284,
+              12.399999976158142,
+              14,
+              14.100000023841858,
+              12.5,
+              14,
+              13.300000011920929,
+              12.699999988079071,
+              12.899999976158142,
+              12.300000011920929,
+              13
+            ],
+            "upload": [
+              14.5,
+              13.300000011920929,
+              13.5,
+              13.199999988079071,
+              12.5,
+              12.800000011920929,
+              12.399999976158142,
+              14.199999988079071,
+              13.299999952316284,
+              13.100000023841858,
+              13,
+              13.199999988079071,
+              13,
+              12.900000035762787,
+              12.699999988079071,
+              13.600000023841858,
+              12.599999964237213,
+              12.300000011920929,
+              14,
+              13.300000011920929,
+              14.5,
+              12.600000023841858,
+              18.19999998807907,
+              18,
+              13,
+              13.099999964237213,
+              14.100000023841858,
+              12.300000011920929,
+              12.700000047683716,
+              16.30000001192093,
+              12.5,
+              12.800000011920929
+            ]
+          },
+          "attempts": {
+            "idle": 20,
+            "download": 32,
+            "upload": 32
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        },
+        {
+          "reference": "atl.speedtest.clouvider.net",
+          "samples": {
+            "idle": [
+              35.5,
+              35.69999998807907,
+              36.5,
+              36.299999952316284,
+              37,
+              36.39999997615814,
+              36.5,
+              36.59999996423721,
+              41.69999998807907,
+              35.30000001192093,
+              35.59999996423721,
+              35.59999996423721,
+              35.80000001192093,
+              36.10000002384186,
+              36.799999952316284,
+              35.39999997615814,
+              35.89999997615814,
+              36.5,
+              36.700000047683716,
+              35.90000003576279
+            ],
+            "download": [
+              35.89999997615814,
+              36.69999998807907,
+              37,
+              36.89999997615814,
+              35.39999997615814,
+              36.69999998807907,
+              36.19999998807907,
+              36.80000001192093,
+              35.80000001192093,
+              36,
+              43,
+              35.60000002384186,
+              35.19999998807907,
+              36.59999996423721,
+              36.10000002384186,
+              36.69999998807907,
+              36,
+              35.19999998807907,
+              35.60000002384186,
+              36,
+              37,
+              36.69999998807907,
+              35.5,
+              36.39999997615814,
+              35.5,
+              36.10000002384186,
+              36.10000002384186,
+              36.5,
+              35.80000001192093,
+              37.89999997615814
+            ],
+            "upload": [
+              36.40000003576279,
+              36.799999952316284,
+              36.09999996423721,
+              35.5,
+              35.89999997615814,
+              36.69999998807907,
+              36.10000002384186,
+              36.19999998807907,
+              35.69999998807907,
+              36,
+              35.60000002384186,
+              36.299999952316284,
+              35.69999998807907,
+              36.19999998807907,
+              36.39999997615814,
+              36.89999997615814,
+              36.39999997615814,
+              36.5,
+              35.69999998807907,
+              36.19999998807907,
+              35.5,
+              35.40000003576279,
+              36.59999996423721,
+              37.30000001192093,
+              35.80000001192093,
+              36.60000002384186,
+              38.39999997615814,
+              38.80000001192093,
+              35.69999998807907,
+              36.19999998807907
+            ]
+          },
+          "attempts": {
+            "idle": 20,
+            "download": 30,
+            "upload": 30
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        }
+      ],
+      "latency": {
+        "references": [
+          {
+            "reference": "speed.cloudflare.com",
+            "idle": {
+              "count": 20,
+              "median": 13.099999964237213,
+              "jitter": 0.8850000113248839,
+              "failed": 0,
+              "attempted": 20
+            },
+            "download": {
+              "count": 32,
+              "median": 13,
+              "jitter": 1,
+              "failed": 0,
+              "attempted": 32
+            },
+            "upload": {
+              "count": 32,
+              "median": 13.099999994039536,
+              "jitter": 3.965000012516974,
+              "failed": 0,
+              "attempted": 32
+            }
+          },
+          {
+            "reference": "atl.speedtest.clouvider.net",
+            "idle": {
+              "count": 20,
+              "median": 36.19999998807907,
+              "jitter": 1.0350000113248825,
+              "failed": 0,
+              "attempted": 20
+            },
+            "download": {
+              "count": 30,
+              "median": 36.10000002384186,
+              "jitter": 1.394999963045116,
+              "failed": 0,
+              "attempted": 30
+            },
+            "upload": {
+              "count": 30,
+              "median": 36.19999998807907,
+              "jitter": 1.7050000041723194,
+              "failed": 0,
+              "attempted": 30
+            }
+          }
+        ],
+        "ping": 24.649999976158142,
+        "jitter": 0.9600000113248832,
+        "download": {
+          "ms": 24.55000001192093,
+          "delta": -0.09999996423721313,
+          "references": [
+            "speed.cloudflare.com",
+            "atl.speedtest.clouvider.net"
+          ]
+        },
+        "upload": {
+          "ms": 24.649999991059303,
+          "delta": 1.4901161193847656e-8,
+          "references": [
+            "speed.cloudflare.com",
+            "atl.speedtest.clouvider.net"
+          ]
+        },
+        "failures": 0,
+        "attempts": 164
+      },
+      "download": {
+        "sustainedMbps": 30.045263125671717,
+        "ceilingMbps": 40.02265179933615,
+        "fastest": {
+          "network": "Clouvider",
+          "provider": "librespeed",
+          "route": "atl.speedtest.clouvider.net",
+          "runs": [
+            40.04600002494251,
+            40.02265179933615
+          ],
+          "mbps": 40.02265179933615
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 20.044526226400926,
+            "passes": [
+              20.044526226400926
+            ],
+            "variation": null
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 40.04600002494251,
+            "passes": [
+              40.04600002494251
+            ],
+            "variation": null
+          }
+        ],
+        "tied": [
+          "librespeed"
+        ],
+        "qualification": "measured",
+        "measuredMs": 15998.899999976158,
+        "measuredBytes": 60086020,
+        "samples": 32,
+        "repeatability": {
+          "lower": 20.044526226400926,
+          "upper": 40.04600002494251
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "upload": {
+        "sustainedMbps": 12.593963559418672,
+        "ceilingMbps": 19.795824596958624,
+        "fastest": {
+          "network": "Cloudflare",
+          "provider": "cloudflare",
+          "route": "speed.cloudflare.com",
+          "runs": [
+            20.236720008904083,
+            19.795824596958624
+          ],
+          "mbps": 19.795824596958624
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 20.236720008904083,
+            "passes": [
+              20.236720008904083
+            ],
+            "variation": null
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 4.95120710993326,
+            "passes": [
+              4.95120710993326
+            ],
+            "variation": null
+          }
+        ],
+        "tied": [
+          "cloudflare"
+        ],
+        "qualification": "measured",
+        "measuredMs": 16005,
+        "measuredBytes": 25200384,
+        "samples": 32,
+        "repeatability": {
+          "lower": 4.95120710993326,
+          "upper": 20.236720008904083
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "primaryProviders": {
+        "download": [
+          "cloudflare",
+          "librespeed"
+        ],
+        "upload": [
+          "cloudflare",
+          "librespeed"
+        ]
+      },
+      "elapsedMs": 59320.39999997616,
+      "byteLimit": 5000000000,
+      "budgetBytes": 167275406,
+      "bytesTransferred": 165762013,
+      "stopReason": "complete"
+    },
+    "issues": []
+  },
+  {
+    "name": "firefox",
+    "browserVersion": "155.0",
+    "profile": "fast",
+    "metrics": [
+      "download, 29.99 Mbps. Show metric explanation",
+      "upload, 12.35 Mbps. Show metric explanation",
+      "ping, 26 ms. Show metric explanation",
+      "jitter, 3.33 ms. Show metric explanation"
+    ],
+    "record": {
+      "runId": "my8da5ge-725xqeg2pr3",
+      "consent": false,
+      "jobs": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 2138,
+          "traceIndex": 0,
+          "endedMs": 12138
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 12354,
+          "traceIndex": 1,
+          "endedMs": 22358
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 22563,
+          "traceIndex": 2,
+          "endedMs": 32567
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 32770,
+          "traceIndex": 3,
+          "endedMs": 42772
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "confirm",
+          "durationMs": 8000,
+          "startedMs": 42974,
+          "traceIndex": 4,
+          "endedMs": 50980
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "confirm",
+          "durationMs": 8000,
+          "startedMs": 51185,
+          "traceIndex": 5,
+          "endedMs": 59188
+        }
+      ],
+      "traces": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "lon.speedtest.clouvider.net",
+          "endpoint": "https://lon.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 500,
+              "bytes": 2424832
+            },
+            {
+              "t": 1005,
+              "bytes": 4980736
+            },
+            {
+              "t": 1509,
+              "bytes": 7471104
+            },
+            {
+              "t": 2012,
+              "bytes": 10027008
+            },
+            {
+              "t": 2532,
+              "bytes": 12582912
+            },
+            {
+              "t": 3033,
+              "bytes": 15073280
+            },
+            {
+              "t": 3536,
+              "bytes": 17629184
+            },
+            {
+              "t": 4038,
+              "bytes": 20119552
+            },
+            {
+              "t": 4544,
+              "bytes": 22675456
+            },
+            {
+              "t": 5049,
+              "bytes": 25165824
+            },
+            {
+              "t": 5552,
+              "bytes": 27656192
+            },
+            {
+              "t": 6053,
+              "bytes": 30212096
+            },
+            {
+              "t": 6558,
+              "bytes": 32702464
+            },
+            {
+              "t": 7063,
+              "bytes": 35258368
+            },
+            {
+              "t": 7577,
+              "bytes": 37814272
+            },
+            {
+              "t": 8082,
+              "bytes": 40370176
+            },
+            {
+              "t": 8584,
+              "bytes": 42860544
+            },
+            {
+              "t": 9086,
+              "bytes": 45350912
+            },
+            {
+              "t": 9592,
+              "bytes": 47906816
+            },
+            {
+              "t": 10000,
+              "bytes": 49938432
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 520
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "lon.speedtest.clouvider.net",
+          "endpoint": "https://lon.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 505,
+              "bytes": 245760
+            },
+            {
+              "t": 1011,
+              "bytes": 546251
+            },
+            {
+              "t": 1515,
+              "bytes": 797112
+            },
+            {
+              "t": 2016,
+              "bytes": 1210915
+            },
+            {
+              "t": 2519,
+              "bytes": 1500755
+            },
+            {
+              "t": 3023,
+              "bytes": 1823078
+            },
+            {
+              "t": 3528,
+              "bytes": 2163896
+            },
+            {
+              "t": 4032,
+              "bytes": 2470625
+            },
+            {
+              "t": 4537,
+              "bytes": 2726332
+            },
+            {
+              "t": 5043,
+              "bytes": 3084736
+            },
+            {
+              "t": 5544,
+              "bytes": 3424224
+            },
+            {
+              "t": 6050,
+              "bytes": 3755450
+            },
+            {
+              "t": 6554,
+              "bytes": 4024132
+            },
+            {
+              "t": 7058,
+              "bytes": 4374385
+            },
+            {
+              "t": 7563,
+              "bytes": 4637150
+            },
+            {
+              "t": 8067,
+              "bytes": 4962561
+            },
+            {
+              "t": 8570,
+              "bytes": 5231061
+            },
+            {
+              "t": 9070,
+              "bytes": 5581868
+            },
+            {
+              "t": 9573,
+              "bytes": 5927399
+            },
+            {
+              "t": 10004,
+              "bytes": 6087709
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 6271631,
+          "maxGapMs": 506
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 502,
+              "bytes": 1179648
+            },
+            {
+              "t": 1006,
+              "bytes": 2458752
+            },
+            {
+              "t": 1509,
+              "bytes": 3703936
+            },
+            {
+              "t": 2010,
+              "bytes": 4949120
+            },
+            {
+              "t": 2514,
+              "bytes": 6262144
+            },
+            {
+              "t": 3019,
+              "bytes": 7507328
+            },
+            {
+              "t": 3520,
+              "bytes": 8752512
+            },
+            {
+              "t": 4024,
+              "bytes": 9997696
+            },
+            {
+              "t": 4526,
+              "bytes": 11282563
+            },
+            {
+              "t": 5028,
+              "bytes": 12527747
+            },
+            {
+              "t": 5529,
+              "bytes": 13772931
+            },
+            {
+              "t": 6033,
+              "bytes": 15018115
+            },
+            {
+              "t": 6535,
+              "bytes": 16276770
+            },
+            {
+              "t": 7040,
+              "bytes": 17587490
+            },
+            {
+              "t": 7541,
+              "bytes": 18832674
+            },
+            {
+              "t": 8047,
+              "bytes": 20077858
+            },
+            {
+              "t": 8551,
+              "bytes": 21331524
+            },
+            {
+              "t": 9056,
+              "bytes": 22576708
+            },
+            {
+              "t": 9561,
+              "bytes": 23821892
+            },
+            {
+              "t": 10004,
+              "bytes": 24936004
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 506
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 506,
+              "bytes": 1032192
+            },
+            {
+              "t": 1006,
+              "bytes": 2339627
+            },
+            {
+              "t": 1506,
+              "bytes": 3319245
+            },
+            {
+              "t": 2011,
+              "bytes": 4953043
+            },
+            {
+              "t": 2512,
+              "bytes": 5905580
+            },
+            {
+              "t": 3014,
+              "bytes": 6944711
+            },
+            {
+              "t": 3519,
+              "bytes": 8535327
+            },
+            {
+              "t": 4020,
+              "bytes": 9831222
+            },
+            {
+              "t": 4527,
+              "bytes": 10794016
+            },
+            {
+              "t": 5031,
+              "bytes": 12135297
+            },
+            {
+              "t": 5534,
+              "bytes": 13420934
+            },
+            {
+              "t": 6039,
+              "bytes": 14708156
+            },
+            {
+              "t": 6544,
+              "bytes": 16010742
+            },
+            {
+              "t": 7046,
+              "bytes": 17333141
+            },
+            {
+              "t": 7550,
+              "bytes": 18593163
+            },
+            {
+              "t": 8054,
+              "bytes": 19927232
+            },
+            {
+              "t": 8561,
+              "bytes": 21211056
+            },
+            {
+              "t": 9066,
+              "bytes": 22502711
+            },
+            {
+              "t": 9569,
+              "bytes": 23480895
+            },
+            {
+              "t": 10002,
+              "bytes": 24753628
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 25435814,
+          "maxGapMs": 507
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "confirm",
+          "route": "lon.speedtest.clouvider.net",
+          "endpoint": "https://lon.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501,
+              "bytes": 2555904
+            },
+            {
+              "t": 1002,
+              "bytes": 5111808
+            },
+            {
+              "t": 1508,
+              "bytes": 7536640
+            },
+            {
+              "t": 2009,
+              "bytes": 10092544
+            },
+            {
+              "t": 2513,
+              "bytes": 12648448
+            },
+            {
+              "t": 3016,
+              "bytes": 15073280
+            },
+            {
+              "t": 3516,
+              "bytes": 17629184
+            },
+            {
+              "t": 4018,
+              "bytes": 20185088
+            },
+            {
+              "t": 4519,
+              "bytes": 22609920
+            },
+            {
+              "t": 5024,
+              "bytes": 25165824
+            },
+            {
+              "t": 5529,
+              "bytes": 27721728
+            },
+            {
+              "t": 6034,
+              "bytes": 30212096
+            },
+            {
+              "t": 6536,
+              "bytes": 32768000
+            },
+            {
+              "t": 7036,
+              "bytes": 35258368
+            },
+            {
+              "t": 7541,
+              "bytes": 37748736
+            },
+            {
+              "t": 8006,
+              "bytes": 40042496
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 506
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "confirm",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 504,
+              "bytes": 1032192
+            },
+            {
+              "t": 1012,
+              "bytes": 2327424
+            },
+            {
+              "t": 1517,
+              "bytes": 3584166
+            },
+            {
+              "t": 2020,
+              "bytes": 4866078
+            },
+            {
+              "t": 2525,
+              "bytes": 6128563
+            },
+            {
+              "t": 3028,
+              "bytes": 7438112
+            },
+            {
+              "t": 3533,
+              "bytes": 8692510
+            },
+            {
+              "t": 4035,
+              "bytes": 9952347
+            },
+            {
+              "t": 4539,
+              "bytes": 11232600
+            },
+            {
+              "t": 5041,
+              "bytes": 12513653
+            },
+            {
+              "t": 5544,
+              "bytes": 13785981
+            },
+            {
+              "t": 6050,
+              "bytes": 15083101
+            },
+            {
+              "t": 6554,
+              "bytes": 16351762
+            },
+            {
+              "t": 7062,
+              "bytes": 17641912
+            },
+            {
+              "t": 7562,
+              "bytes": 18910340
+            },
+            {
+              "t": 8003,
+              "bytes": 19852889
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 20491094,
+          "maxGapMs": 508
+        }
+      ],
+      "probes": [
+        {
+          "reference": "speed.cloudflare.com",
+          "samples": {
+            "idle": [
+              17,
+              17,
+              55,
+              14,
+              15,
+              15,
+              15,
+              13,
+              15,
+              15,
+              15,
+              15,
+              14,
+              16,
+              16,
+              15,
+              14,
+              12,
+              14,
+              13
+            ],
+            "download": [
+              14,
+              14,
+              14,
+              15,
+              15,
+              14,
+              15,
+              14,
+              15,
+              16,
+              15,
+              19,
+              15,
+              14,
+              15,
+              16,
+              13,
+              15,
+              19,
+              13,
+              17,
+              13,
+              15,
+              12,
+              13,
+              13,
+              12,
+              14,
+              13,
+              12,
+              15,
+              15
+            ],
+            "upload": [
+              13,
+              16,
+              15,
+              13,
+              15,
+              16,
+              15,
+              15,
+              16,
+              15,
+              16,
+              14,
+              15,
+              14,
+              14,
+              15,
+              17,
+              16,
+              16,
+              14,
+              13,
+              14,
+              15,
+              15,
+              13,
+              13,
+              12,
+              15,
+              15,
+              13,
+              14,
+              15
+            ]
+          },
+          "attempts": {
+            "idle": 20,
+            "download": 32,
+            "upload": 32
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        },
+        {
+          "reference": "lon.speedtest.clouvider.net",
+          "samples": {
+            "idle": [
+              39,
+              54,
+              37,
+              37,
+              37,
+              37,
+              35,
+              36,
+              36,
+              35,
+              36,
+              37,
+              35,
+              39,
+              36,
+              35,
+              36,
+              37,
+              37,
+              37
+            ],
+            "download": [
+              36,
+              41,
+              41,
+              38,
+              36,
+              39,
+              36,
+              39,
+              38,
+              39,
+              41,
+              37,
+              35,
+              40,
+              36,
+              39,
+              38,
+              37,
+              38,
+              41,
+              36,
+              35,
+              38,
+              40,
+              39,
+              35,
+              37,
+              39,
+              37,
+              38
+            ],
+            "upload": [
+              41,
+              39,
+              41,
+              38,
+              39,
+              40,
+              36,
+              36,
+              39,
+              38,
+              41,
+              36,
+              39,
+              37,
+              38,
+              39,
+              39,
+              39,
+              38,
+              39,
+              42,
+              38,
+              39,
+              37,
+              38,
+              36,
+              36,
+              35,
+              38,
+              37
+            ]
+          },
+          "attempts": {
+            "idle": 20,
+            "download": 30,
+            "upload": 30
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        }
+      ],
+      "latency": {
+        "references": [
+          {
+            "reference": "speed.cloudflare.com",
+            "idle": {
+              "count": 20,
+              "median": 15,
+              "jitter": 3.900000000000027,
+              "failed": 0,
+              "attempted": 20
+            },
+            "download": {
+              "count": 32,
+              "median": 14.5,
+              "jitter": 3.3999999999999986,
+              "failed": 0,
+              "attempted": 32
+            },
+            "upload": {
+              "count": 32,
+              "median": 15,
+              "jitter": 1,
+              "failed": 0,
+              "attempted": 32
+            }
+          },
+          {
+            "reference": "lon.speedtest.clouvider.net",
+            "idle": {
+              "count": 20,
+              "median": 37,
+              "jitter": 2.750000000000014,
+              "failed": 0,
+              "attempted": 20
+            },
+            "download": {
+              "count": 30,
+              "median": 38,
+              "jitter": 3,
+              "failed": 0,
+              "attempted": 30
+            },
+            "upload": {
+              "count": 30,
+              "median": 38,
+              "jitter": 3,
+              "failed": 0,
+              "attempted": 30
+            }
+          }
+        ],
+        "ping": 26,
+        "jitter": 3.3250000000000206,
+        "download": {
+          "ms": 26.25,
+          "delta": 0.25,
+          "references": [
+            "speed.cloudflare.com",
+            "lon.speedtest.clouvider.net"
+          ]
+        },
+        "upload": {
+          "ms": 26.5,
+          "delta": 0.5,
+          "references": [
+            "speed.cloudflare.com",
+            "lon.speedtest.clouvider.net"
+          ]
+        },
+        "failures": 0,
+        "attempts": 164
+      },
+      "download": {
+        "sustainedMbps": 29.986633242833978,
+        "ceilingMbps": 39.95324595631149,
+        "fastest": {
+          "network": "Clouvider",
+          "provider": "librespeed",
+          "route": "lon.speedtest.clouvider.net",
+          "runs": [
+            39.97138107160741,
+            39.95324595631149
+          ],
+          "mbps": 39.95324595631149
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 20.001885414060546,
+            "passes": [
+              20.001885414060546
+            ],
+            "variation": null
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 39.97138107160741,
+            "passes": [
+              39.97138107160741
+            ],
+            "variation": null
+          }
+        ],
+        "tied": [
+          "librespeed"
+        ],
+        "qualification": "measured",
+        "measuredMs": 15982,
+        "measuredBytes": 59898308,
+        "samples": 32,
+        "repeatability": {
+          "lower": 20.001885414060546,
+          "upper": 39.97138107160741
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "upload": {
+        "sustainedMbps": 12.353502963367587,
+        "ceilingMbps": 19.82288574646477,
+        "fastest": {
+          "network": "Cloudflare",
+          "provider": "cloudflare",
+          "route": "speed.cloudflare.com",
+          "runs": [
+            19.82288574646477,
+            20.03919237840548
+          ],
+          "mbps": 19.82288574646477
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 19.82288574646477,
+            "passes": [
+              19.82288574646477
+            ],
+            "variation": null
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 4.884120180270405,
+            "passes": [
+              4.884120180270405
+            ],
+            "variation": null
+          }
+        ],
+        "tied": [
+          "cloudflare"
+        ],
+        "qualification": "measured",
+        "measuredMs": 15979,
+        "measuredBytes": 24677379,
+        "samples": 32,
+        "repeatability": {
+          "lower": 4.884120180270405,
+          "upper": 19.82288574646477
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "primaryProviders": {
+        "download": [
+          "cloudflare",
+          "librespeed"
+        ],
+        "upload": [
+          "cloudflare",
+          "librespeed"
+        ]
+      },
+      "elapsedMs": 59393,
+      "byteLimit": 5000000000,
+      "budgetBytes": 167115471,
+      "bytesTransferred": 165611158,
+      "stopReason": "complete"
+    },
+    "issues": []
+  },
+  {
+    "name": "webkit",
+    "browserVersion": "26.6",
+    "profile": "fast",
+    "metrics": [
+      "download, 30.05 Mbps. Show metric explanation",
+      "upload, 12.27 Mbps. Show metric explanation",
+      "ping, 26 ms. Show metric explanation",
+      "jitter, 7 ms. Show metric explanation"
+    ],
+    "record": {
+      "runId": "my8da6xl-qlfikhjl8bc",
+      "consent": false,
+      "jobs": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 2125,
+          "traceIndex": 0,
+          "endedMs": 12146
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 12351,
+          "traceIndex": 1,
+          "endedMs": 22353
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 22555,
+          "traceIndex": 2,
+          "endedMs": 32558
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 10000,
+          "startedMs": 32758,
+          "traceIndex": 3,
+          "endedMs": 42759
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "confirm",
+          "durationMs": 8000,
+          "startedMs": 42966,
+          "traceIndex": 4,
+          "endedMs": 50976
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "confirm",
+          "durationMs": 8000,
+          "startedMs": 51176,
+          "traceIndex": 5,
+          "endedMs": 59177
+        }
+      ],
+      "traces": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "lon.speedtest.clouvider.net",
+          "endpoint": "https://lon.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 503,
+              "bytes": 2228224
+            },
+            {
+              "t": 1013,
+              "bytes": 4849664
+            },
+            {
+              "t": 1515,
+              "bytes": 7274496
+            },
+            {
+              "t": 2019,
+              "bytes": 9830400
+            },
+            {
+              "t": 2523,
+              "bytes": 12451840
+            },
+            {
+              "t": 3027,
+              "bytes": 14811136
+            },
+            {
+              "t": 3531,
+              "bytes": 17367040
+            },
+            {
+              "t": 4034,
+              "bytes": 19922944
+            },
+            {
+              "t": 4539,
+              "bytes": 22413312
+            },
+            {
+              "t": 5043,
+              "bytes": 24969216
+            },
+            {
+              "t": 5547,
+              "bytes": 27656192
+            },
+            {
+              "t": 6051,
+              "bytes": 30015488
+            },
+            {
+              "t": 6565,
+              "bytes": 32636928
+            },
+            {
+              "t": 7066,
+              "bytes": 35127296
+            },
+            {
+              "t": 7571,
+              "bytes": 37617664
+            },
+            {
+              "t": 8075,
+              "bytes": 40239104
+            },
+            {
+              "t": 8579,
+              "bytes": 42663936
+            },
+            {
+              "t": 9083,
+              "bytes": 45088768
+            },
+            {
+              "t": 9602,
+              "bytes": 47710208
+            },
+            {
+              "t": 10020,
+              "bytes": 49872896
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 519
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "lon.speedtest.clouvider.net",
+          "endpoint": "https://lon.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 502,
+              "bytes": 245760
+            },
+            {
+              "t": 1006,
+              "bytes": 612412
+            },
+            {
+              "t": 1509,
+              "bytes": 873867
+            },
+            {
+              "t": 2023,
+              "bytes": 1139903
+            },
+            {
+              "t": 2526,
+              "bytes": 1487871
+            },
+            {
+              "t": 3030,
+              "bytes": 1830278
+            },
+            {
+              "t": 3534,
+              "bytes": 2187913
+            },
+            {
+              "t": 4038,
+              "bytes": 2437599
+            },
+            {
+              "t": 4542,
+              "bytes": 2701898
+            },
+            {
+              "t": 5056,
+              "bytes": 3054030
+            },
+            {
+              "t": 5557,
+              "bytes": 3401577
+            },
+            {
+              "t": 6062,
+              "bytes": 3756150
+            },
+            {
+              "t": 6566,
+              "bytes": 4000406
+            },
+            {
+              "t": 7070,
+              "bytes": 4346603
+            },
+            {
+              "t": 7574,
+              "bytes": 4623335
+            },
+            {
+              "t": 8078,
+              "bytes": 4977477
+            },
+            {
+              "t": 8591,
+              "bytes": 5216079
+            },
+            {
+              "t": 9094,
+              "bytes": 5602460
+            },
+            {
+              "t": 9598,
+              "bytes": 5940476
+            },
+            {
+              "t": 10002,
+              "bytes": 6113323
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 6283387,
+          "maxGapMs": 514
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 500,
+              "bytes": 1179648
+            },
+            {
+              "t": 1001,
+              "bytes": 2393216
+            },
+            {
+              "t": 1501,
+              "bytes": 3572864
+            },
+            {
+              "t": 2001,
+              "bytes": 4883584
+            },
+            {
+              "t": 2502,
+              "bytes": 6131072
+            },
+            {
+              "t": 3006,
+              "bytes": 7441792
+            },
+            {
+              "t": 3519,
+              "bytes": 8621440
+            },
+            {
+              "t": 4021,
+              "bytes": 9997696
+            },
+            {
+              "t": 4526,
+              "bytes": 11143621
+            },
+            {
+              "t": 5030,
+              "bytes": 12388805
+            },
+            {
+              "t": 5534,
+              "bytes": 13633989
+            },
+            {
+              "t": 6037,
+              "bytes": 14944709
+            },
+            {
+              "t": 6553,
+              "bytes": 16297026
+            },
+            {
+              "t": 7054,
+              "bytes": 17607746
+            },
+            {
+              "t": 7559,
+              "bytes": 18787394
+            },
+            {
+              "t": 8062,
+              "bytes": 20032578
+            },
+            {
+              "t": 8566,
+              "bytes": 21217616
+            },
+            {
+              "t": 9070,
+              "bytes": 22462800
+            },
+            {
+              "t": 9574,
+              "bytes": 23839056
+            },
+            {
+              "t": 10003,
+              "bytes": 24953168
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 516
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501,
+              "bytes": 1032192
+            },
+            {
+              "t": 1001,
+              "bytes": 2313219
+            },
+            {
+              "t": 1502,
+              "bytes": 3638687
+            },
+            {
+              "t": 2007,
+              "bytes": 4954104
+            },
+            {
+              "t": 2511,
+              "bytes": 6251429
+            },
+            {
+              "t": 3018,
+              "bytes": 7233940
+            },
+            {
+              "t": 3518,
+              "bytes": 8212130
+            },
+            {
+              "t": 4022,
+              "bytes": 9508949
+            },
+            {
+              "t": 4533,
+              "bytes": 10832449
+            },
+            {
+              "t": 5035,
+              "bytes": 12136213
+            },
+            {
+              "t": 5540,
+              "bytes": 13444756
+            },
+            {
+              "t": 6052,
+              "bytes": 14749714
+            },
+            {
+              "t": 6555,
+              "bytes": 16032947
+            },
+            {
+              "t": 7067,
+              "bytes": 17358336
+            },
+            {
+              "t": 7582,
+              "bytes": 18635350
+            },
+            {
+              "t": 8083,
+              "bytes": 19948720
+            },
+            {
+              "t": 8587,
+              "bytes": 21243343
+            },
+            {
+              "t": 9100,
+              "bytes": 22550827
+            },
+            {
+              "t": 9603,
+              "bytes": 23879212
+            },
+            {
+              "t": 10001,
+              "bytes": 24491747
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 25176942,
+          "maxGapMs": 515
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "confirm",
+          "route": "lon.speedtest.clouvider.net",
+          "endpoint": "https://lon.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 512,
+              "bytes": 2490368
+            },
+            {
+              "t": 1018,
+              "bytes": 5046272
+            },
+            {
+              "t": 1519,
+              "bytes": 7340032
+            },
+            {
+              "t": 2019,
+              "bytes": 9961472
+            },
+            {
+              "t": 2523,
+              "bytes": 12648448
+            },
+            {
+              "t": 3027,
+              "bytes": 15073280
+            },
+            {
+              "t": 3531,
+              "bytes": 17432576
+            },
+            {
+              "t": 4035,
+              "bytes": 19988480
+            },
+            {
+              "t": 4539,
+              "bytes": 22544384
+            },
+            {
+              "t": 5043,
+              "bytes": 25034752
+            },
+            {
+              "t": 5562,
+              "bytes": 27787264
+            },
+            {
+              "t": 6063,
+              "bytes": 30343168
+            },
+            {
+              "t": 6578,
+              "bytes": 32702464
+            },
+            {
+              "t": 7079,
+              "bytes": 35192832
+            },
+            {
+              "t": 7583,
+              "bytes": 37945344
+            },
+            {
+              "t": 8010,
+              "bytes": 39845888
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 519
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "confirm",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501,
+              "bytes": 1032192
+            },
+            {
+              "t": 1002,
+              "bytes": 2297029
+            },
+            {
+              "t": 1516,
+              "bytes": 3609115
+            },
+            {
+              "t": 2017,
+              "bytes": 4882760
+            },
+            {
+              "t": 2521,
+              "bytes": 6140603
+            },
+            {
+              "t": 3034,
+              "bytes": 7449532
+            },
+            {
+              "t": 3549,
+              "bytes": 8765897
+            },
+            {
+              "t": 4053,
+              "bytes": 10025922
+            },
+            {
+              "t": 4566,
+              "bytes": 11287164
+            },
+            {
+              "t": 5068,
+              "bytes": 12576064
+            },
+            {
+              "t": 5573,
+              "bytes": 13827350
+            },
+            {
+              "t": 6077,
+              "bytes": 15151835
+            },
+            {
+              "t": 6581,
+              "bytes": 16424412
+            },
+            {
+              "t": 7085,
+              "bytes": 17391171
+            },
+            {
+              "t": 7598,
+              "bytes": 19020535
+            },
+            {
+              "t": 8000,
+              "bytes": 19656952
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 20314681,
+          "maxGapMs": 515
+        }
+      ],
+      "probes": [
+        {
+          "reference": "speed.cloudflare.com",
+          "samples": {
+            "idle": [
+              13,
+              21,
+              13,
+              21,
+              15,
+              16,
+              16,
+              15,
+              15,
+              16,
+              20,
+              16,
+              16,
+              16,
+              18,
+              17,
+              16,
+              16,
+              16,
+              16
+            ],
+            "download": [
+              13,
+              18,
+              16,
+              13,
+              16,
+              16,
+              27,
+              16,
+              16,
+              16,
+              26,
+              16,
+              13,
+              17,
+              16,
+              27,
+              19,
+              12,
+              20,
+              12,
+              22,
+              16,
+              16,
+              15,
+              16,
+              15,
+              16,
+              25,
+              17,
+              16,
+              15,
+              15
+            ],
+            "upload": [
+              21,
+              17,
+              16,
+              16,
+              24,
+              17,
+              13,
+              16,
+              16,
+              14,
+              22,
+              23,
+              16,
+              13,
+              27,
+              16,
+              13,
+              25,
+              12,
+              21,
+              16,
+              26,
+              16,
+              13,
+              16,
+              33,
+              17,
+              13,
+              18,
+              16,
+              13,
+              16
+            ]
+          },
+          "attempts": {
+            "idle": 20,
+            "download": 32,
+            "upload": 32
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        },
+        {
+          "reference": "lon.speedtest.clouvider.net",
+          "samples": {
+            "idle": [
+              44,
+              36,
+              36,
+              36,
+              37,
+              36,
+              36,
+              45,
+              39,
+              36,
+              36,
+              40,
+              36,
+              38,
+              36,
+              36,
+              36,
+              36,
+              45,
+              36
+            ],
+            "download": [
+              37,
+              36,
+              36,
+              37,
+              36,
+              38,
+              38,
+              47,
+              36,
+              36,
+              36,
+              46,
+              36,
+              36,
+              38,
+              35,
+              36,
+              35,
+              35,
+              37,
+              36,
+              36,
+              36,
+              36,
+              46,
+              36,
+              36,
+              36,
+              39,
+              36
+            ],
+            "upload": [
+              38,
+              36,
+              50,
+              36,
+              36,
+              37,
+              46,
+              36,
+              36,
+              36,
+              36,
+              36,
+              36,
+              38,
+              36,
+              36,
+              35,
+              35,
+              37,
+              39,
+              36,
+              36,
+              35,
+              36,
+              36,
+              38,
+              36,
+              36,
+              37,
+              48
+            ]
+          },
+          "attempts": {
+            "idle": 20,
+            "download": 30,
+            "upload": 30
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        }
+      ],
+      "latency": {
+        "references": [
+          {
+            "reference": "speed.cloudflare.com",
+            "idle": {
+              "count": 20,
+              "median": 16,
+              "jitter": 5,
+              "failed": 0,
+              "attempted": 20
+            },
+            "download": {
+              "count": 32,
+              "median": 16,
+              "jitter": 10.45,
+              "failed": 0,
+              "attempted": 32
+            },
+            "upload": {
+              "count": 32,
+              "median": 16,
+              "jitter": 10.45,
+              "failed": 0,
+              "attempted": 32
+            }
+          },
+          {
+            "reference": "lon.speedtest.clouvider.net",
+            "idle": {
+              "count": 20,
+              "median": 36,
+              "jitter": 9,
+              "failed": 0,
+              "attempted": 20
+            },
+            "download": {
+              "count": 30,
+              "median": 36,
+              "jitter": 10,
+              "failed": 0,
+              "attempted": 30
+            },
+            "upload": {
+              "count": 30,
+              "median": 36,
+              "jitter": 11.099999999999994,
+              "failed": 0,
+              "attempted": 30
+            }
+          }
+        ],
+        "ping": 26,
+        "jitter": 7,
+        "download": {
+          "ms": 26,
+          "delta": 0,
+          "references": [
+            "speed.cloudflare.com",
+            "lon.speedtest.clouvider.net"
+          ]
+        },
+        "upload": {
+          "ms": 26,
+          "delta": 0,
+          "references": [
+            "speed.cloudflare.com",
+            "lon.speedtest.clouvider.net"
+          ]
+        },
+        "failures": 0,
+        "attempts": 164
+      },
+      "download": {
+        "sustainedMbps": 30.051029585810646,
+        "ceilingMbps": 39.90574661992989,
+        "fastest": {
+          "network": "Clouvider",
+          "provider": "librespeed",
+          "route": "lon.speedtest.clouvider.net",
+          "runs": [
+            40.037491313585804,
+            39.90574661992989
+          ],
+          "mbps": 39.90574661992989
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 20.064567858035492,
+            "passes": [
+              20.064567858035492
+            ],
+            "variation": null
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 40.037491313585804,
+            "passes": [
+              40.037491313585804
+            ],
+            "variation": null
+          }
+        ],
+        "tied": [
+          "librespeed"
+        ],
+        "qualification": "measured",
+        "measuredMs": 16003,
+        "measuredBytes": 60112080,
+        "samples": 32,
+        "repeatability": {
+          "lower": 20.064567858035492,
+          "upper": 40.037491313585804
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "upload": {
+        "sustainedMbps": 12.269408409045221,
+        "ceilingMbps": 19.552307230422816,
+        "fastest": {
+          "network": "Cloudflare",
+          "provider": "cloudflare",
+          "route": "speed.cloudflare.com",
+          "runs": [
+            19.552307230422816,
+            19.75489486879492
+          ],
+          "mbps": 19.552307230422816
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 19.552307230422816,
+            "passes": [
+              19.552307230422816
+            ],
+            "variation": null
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 4.986509587667627,
+            "passes": [
+              4.986509587667627
+            ],
+            "variation": null
+          }
+        ],
+        "tied": [
+          "cloudflare"
+        ],
+        "qualification": "measured",
+        "measuredMs": 15973,
+        "measuredBytes": 24511063,
+        "samples": 32,
+        "repeatability": {
+          "lower": 4.986509587667627,
+          "upper": 19.552307230422816
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "primaryProviders": {
+        "download": [
+          "cloudflare",
+          "librespeed"
+        ],
+        "upload": [
+          "cloudflare",
+          "librespeed"
+        ]
+      },
+      "elapsedMs": 59378,
+      "byteLimit": 5000000000,
+      "budgetBytes": 166446962,
+      "bytesTransferred": 164933974,
+      "stopReason": "complete"
+    },
+    "issues": []
+  },
+  {
+    "name": "chromium",
+    "browserVersion": "153.0.8010.12",
+    "profile": "full",
+    "metrics": [
+      "download, 29.98 Mbps. Show metric explanation",
+      "upload, 12.49 Mbps. Show metric explanation",
+      "ping, 24.75 ms. Show metric explanation",
+      "jitter, 1.12 ms. Show metric explanation"
+    ],
+    "record": {
+      "runId": "my8da54o-n8wq2uygze",
+      "consent": false,
+      "jobs": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 4123.399999976158,
+          "traceIndex": 0,
+          "endedMs": 16124
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 16326.099999964237,
+          "traceIndex": 1,
+          "endedMs": 28327.19999998808
+        },
+        {
+          "provider": "fastcom",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "reason": "Discovery unavailable"
+        },
+        {
+          "provider": "vultr",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "reason": "Discovery unavailable"
+        },
+        {
+          "provider": "cachefly",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 28528.399999976158,
+          "traceIndex": 2,
+          "reason": "Transfer failed",
+          "endedMs": 28528.399999976158
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 28729.80000001192,
+          "traceIndex": 3,
+          "endedMs": 40730.5
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 40931.59999996424,
+          "traceIndex": 4,
+          "endedMs": 52932.89999997616
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 53133.89999997616,
+          "traceIndex": 5,
+          "endedMs": 65135.39999997616
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 65336.89999997616,
+          "traceIndex": 6,
+          "endedMs": 77338.39999997616
+        },
+        {
+          "provider": "cachefly",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 77538.89999997616,
+          "traceIndex": 7,
+          "reason": "Transfer failed",
+          "endedMs": 77539.09999996424
+        },
+        {
+          "provider": "vultr",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "reason": "Discovery unavailable"
+        },
+        {
+          "provider": "fastcom",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "reason": "Discovery unavailable"
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 77739.69999998808,
+          "traceIndex": 8,
+          "endedMs": 89740.39999997616
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "base",
+          "durationMs": 12000,
+          "startedMs": 89941.30000001192,
+          "traceIndex": 9,
+          "endedMs": 101942.09999996424
+        }
+      ],
+      "traces": [
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "la.speedtest.clouvider.net",
+          "endpoint": "https://la.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 500.80000001192093,
+              "bytes": 2424832
+            },
+            {
+              "t": 1001.1999999880791,
+              "bytes": 4915200
+            },
+            {
+              "t": 1500.1000000238419,
+              "bytes": 7471104
+            },
+            {
+              "t": 2001.199999988079,
+              "bytes": 9961472
+            },
+            {
+              "t": 2501.199999988079,
+              "bytes": 12451840
+            },
+            {
+              "t": 3000,
+              "bytes": 14942208
+            },
+            {
+              "t": 3500.199999988079,
+              "bytes": 17432576
+            },
+            {
+              "t": 4000.100000023842,
+              "bytes": 19922944
+            },
+            {
+              "t": 4500.199999988079,
+              "bytes": 22413312
+            },
+            {
+              "t": 5001.199999988079,
+              "bytes": 24969216
+            },
+            {
+              "t": 5500.100000023842,
+              "bytes": 27459584
+            },
+            {
+              "t": 6000.199999988079,
+              "bytes": 29949952
+            },
+            {
+              "t": 6500.100000023842,
+              "bytes": 32440320
+            },
+            {
+              "t": 7000.100000023842,
+              "bytes": 34930688
+            },
+            {
+              "t": 7500.100000023842,
+              "bytes": 37421056
+            },
+            {
+              "t": 8000.199999988079,
+              "bytes": 39911424
+            },
+            {
+              "t": 8501.100000023842,
+              "bytes": 42401792
+            },
+            {
+              "t": 9001.100000023842,
+              "bytes": 44957696
+            },
+            {
+              "t": 9501,
+              "bytes": 47448064
+            },
+            {
+              "t": 10000.100000023842,
+              "bytes": 49938432
+            },
+            {
+              "t": 10501.100000023842,
+              "bytes": 52428800
+            },
+            {
+              "t": 11000.900000035763,
+              "bytes": 54919168
+            },
+            {
+              "t": 11501,
+              "bytes": 57475072
+            },
+            {
+              "t": 12000.5,
+              "bytes": 59965440
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 501.0999999642372
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "la.speedtest.clouvider.net",
+          "endpoint": "https://la.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.0999999642372,
+              "bytes": 245760
+            },
+            {
+              "t": 1000.6999999880791,
+              "bytes": 619656
+            },
+            {
+              "t": 1500.7999999523163,
+              "bytes": 879223
+            },
+            {
+              "t": 2000.199999988079,
+              "bytes": 1132846
+            },
+            {
+              "t": 2501.099999964237,
+              "bytes": 1493457
+            },
+            {
+              "t": 3001.099999964237,
+              "bytes": 1840223
+            },
+            {
+              "t": 3501,
+              "bytes": 2084534
+            },
+            {
+              "t": 4000.7999999523163,
+              "bytes": 2367070
+            },
+            {
+              "t": 4500.199999988079,
+              "bytes": 2804300
+            },
+            {
+              "t": 5000.799999952316,
+              "bytes": 2986829
+            },
+            {
+              "t": 5500.899999976158,
+              "bytes": 3318125
+            },
+            {
+              "t": 6000.699999988079,
+              "bytes": 3670889
+            },
+            {
+              "t": 6500.599999964237,
+              "bytes": 3933998
+            },
+            {
+              "t": 7000.199999988079,
+              "bytes": 4317414
+            },
+            {
+              "t": 7500.899999976158,
+              "bytes": 4671430
+            },
+            {
+              "t": 8001,
+              "bytes": 4906067
+            },
+            {
+              "t": 8501.099999964237,
+              "bytes": 5256660
+            },
+            {
+              "t": 9000.5,
+              "bytes": 5548906
+            },
+            {
+              "t": 9500.699999988079,
+              "bytes": 5871375
+            },
+            {
+              "t": 10000.199999988079,
+              "bytes": 6080159
+            },
+            {
+              "t": 10501.199999988079,
+              "bytes": 6408854
+            },
+            {
+              "t": 11000.199999988079,
+              "bytes": 6806154
+            },
+            {
+              "t": 11500.599999964237,
+              "bytes": 7134454
+            },
+            {
+              "t": 12000.899999976158,
+              "bytes": 7417503
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 7584963,
+          "maxGapMs": 501.0999999642372
+        },
+        {
+          "provider": "cachefly",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "CacheFly",
+          "endpoint": "https://cachefly.cachefly.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "failed",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            }
+          ],
+          "confirmedLanes": 0,
+          "offeredBytes": 0,
+          "maxGapMs": 0,
+          "reason": "Transfer failed"
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.89999997615814,
+              "bytes": 1179648
+            },
+            {
+              "t": 1001.3999999761581,
+              "bytes": 2458752
+            },
+            {
+              "t": 1500.8999999761581,
+              "bytes": 3703936
+            },
+            {
+              "t": 2001.5,
+              "bytes": 4949120
+            },
+            {
+              "t": 2501,
+              "bytes": 6196608
+            },
+            {
+              "t": 3001.5,
+              "bytes": 7441792
+            },
+            {
+              "t": 3500.7999999523163,
+              "bytes": 8686976
+            },
+            {
+              "t": 4000.699999988079,
+              "bytes": 9932160
+            },
+            {
+              "t": 4500.699999988079,
+              "bytes": 11207571
+            },
+            {
+              "t": 5001.399999976158,
+              "bytes": 12452755
+            },
+            {
+              "t": 5501.799999952316,
+              "bytes": 13697939
+            },
+            {
+              "t": 6001.099999964237,
+              "bytes": 14943123
+            },
+            {
+              "t": 6501.799999952316,
+              "bytes": 16199821
+            },
+            {
+              "t": 7001.199999988079,
+              "bytes": 17445005
+            },
+            {
+              "t": 7501.599999964237,
+              "bytes": 18690189
+            },
+            {
+              "t": 8001.399999976158,
+              "bytes": 19935373
+            },
+            {
+              "t": 8501,
+              "bytes": 21186709
+            },
+            {
+              "t": 9000.599999964237,
+              "bytes": 22431893
+            },
+            {
+              "t": 9500.199999988079,
+              "bytes": 23742613
+            },
+            {
+              "t": 10000.699999988079,
+              "bytes": 24922261
+            },
+            {
+              "t": 10500.799999952316,
+              "bytes": 26194347
+            },
+            {
+              "t": 11000.799999952316,
+              "bytes": 27439531
+            },
+            {
+              "t": 11500.799999952316,
+              "bytes": 28684715
+            },
+            {
+              "t": 12000.599999964237,
+              "bytes": 29929899
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 501.89999997615814
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 1,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 500.69999998807907,
+              "bytes": 1032192
+            },
+            {
+              "t": 1001.1999999880791,
+              "bytes": 2347103
+            },
+            {
+              "t": 1500.6000000238419,
+              "bytes": 3663271
+            },
+            {
+              "t": 2001.300000011921,
+              "bytes": 4700134
+            },
+            {
+              "t": 2500.899999976158,
+              "bytes": 5647667
+            },
+            {
+              "t": 3001.600000023842,
+              "bytes": 6957233
+            },
+            {
+              "t": 3500.399999976158,
+              "bytes": 8273646
+            },
+            {
+              "t": 4001.699999988079,
+              "bytes": 9581498
+            },
+            {
+              "t": 4501.600000023842,
+              "bytes": 10870604
+            },
+            {
+              "t": 5001.399999976158,
+              "bytes": 12247241
+            },
+            {
+              "t": 5501.399999976158,
+              "bytes": 13532292
+            },
+            {
+              "t": 6001.800000011921,
+              "bytes": 14898285
+            },
+            {
+              "t": 6501.199999988079,
+              "bytes": 15830932
+            },
+            {
+              "t": 7001.300000011921,
+              "bytes": 17135244
+            },
+            {
+              "t": 7501.199999988079,
+              "bytes": 18457457
+            },
+            {
+              "t": 8001.300000011921,
+              "bytes": 19736842
+            },
+            {
+              "t": 8502,
+              "bytes": 20760379
+            },
+            {
+              "t": 9001.899999976158,
+              "bytes": 22074806
+            },
+            {
+              "t": 9502.100000023842,
+              "bytes": 23424132
+            },
+            {
+              "t": 10001.300000011921,
+              "bytes": 24718230
+            },
+            {
+              "t": 10500.199999988079,
+              "bytes": 26011584
+            },
+            {
+              "t": 11000.899999976158,
+              "bytes": 27019988
+            },
+            {
+              "t": 11501,
+              "bytes": 28316932
+            },
+            {
+              "t": 12001.100000023842,
+              "bytes": 29653532
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 30312002,
+          "maxGapMs": 501.30000001192093
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.39999997615814,
+              "bytes": 1310720
+            },
+            {
+              "t": 1001,
+              "bytes": 2589824
+            },
+            {
+              "t": 1501.3999999761581,
+              "bytes": 3835008
+            },
+            {
+              "t": 2001.199999988079,
+              "bytes": 5080192
+            },
+            {
+              "t": 2501.599999964237,
+              "bytes": 6327680
+            },
+            {
+              "t": 3001.800000011921,
+              "bytes": 7572864
+            },
+            {
+              "t": 3500.699999988079,
+              "bytes": 8818048
+            },
+            {
+              "t": 4001.899999976158,
+              "bytes": 10063232
+            },
+            {
+              "t": 4501.399999976158,
+              "bytes": 11341158
+            },
+            {
+              "t": 5001.699999988079,
+              "bytes": 12586342
+            },
+            {
+              "t": 5501.800000011921,
+              "bytes": 13831526
+            },
+            {
+              "t": 6001,
+              "bytes": 15076710
+            },
+            {
+              "t": 6501.800000011921,
+              "bytes": 16333047
+            },
+            {
+              "t": 7001.300000011921,
+              "bytes": 17578231
+            },
+            {
+              "t": 7501.5,
+              "bytes": 18823415
+            },
+            {
+              "t": 8000.599999964237,
+              "bytes": 20068599
+            },
+            {
+              "t": 8501.599999964237,
+              "bytes": 21324562
+            },
+            {
+              "t": 9001.599999964237,
+              "bytes": 22569746
+            },
+            {
+              "t": 9500.5,
+              "bytes": 23814930
+            },
+            {
+              "t": 10001.5,
+              "bytes": 25060114
+            },
+            {
+              "t": 10501.300000011921,
+              "bytes": 26328085
+            },
+            {
+              "t": 11001.5,
+              "bytes": 27573269
+            },
+            {
+              "t": 11501.300000011921,
+              "bytes": 28818453
+            },
+            {
+              "t": 12001.399999976158,
+              "bytes": 30063637
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 501.39999997615814
+        },
+        {
+          "provider": "cloudflare",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "base",
+          "route": "speed.cloudflare.com",
+          "endpoint": "https://speed.cloudflare.com/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.60000002384186,
+              "bytes": 1032192
+            },
+            {
+              "t": 1001.8000000119209,
+              "bytes": 2365078
+            },
+            {
+              "t": 1501.9000000357628,
+              "bytes": 3615355
+            },
+            {
+              "t": 2001.800000011921,
+              "bytes": 4915401
+            },
+            {
+              "t": 2501.300000011921,
+              "bytes": 6184599
+            },
+            {
+              "t": 3001.600000023842,
+              "bytes": 7440939
+            },
+            {
+              "t": 3501.5,
+              "bytes": 8737468
+            },
+            {
+              "t": 4002,
+              "bytes": 10021009
+            },
+            {
+              "t": 4501.600000023842,
+              "bytes": 11277413
+            },
+            {
+              "t": 5001.5,
+              "bytes": 12560608
+            },
+            {
+              "t": 5501.5,
+              "bytes": 13558249
+            },
+            {
+              "t": 6001.400000035763,
+              "bytes": 14813105
+            },
+            {
+              "t": 6501.400000035763,
+              "bytes": 16075745
+            },
+            {
+              "t": 7003.900000035763,
+              "bytes": 17383676
+            },
+            {
+              "t": 7500.600000023842,
+              "bytes": 18333010
+            },
+            {
+              "t": 8001.400000035763,
+              "bytes": 19584016
+            },
+            {
+              "t": 8501.5,
+              "bytes": 20863125
+            },
+            {
+              "t": 9001.100000023842,
+              "bytes": 22145510
+            },
+            {
+              "t": 9501,
+              "bytes": 23420820
+            },
+            {
+              "t": 10001.400000035763,
+              "bytes": 24696296
+            },
+            {
+              "t": 10501.300000011921,
+              "bytes": 25970823
+            },
+            {
+              "t": 11001.400000035763,
+              "bytes": 27228725
+            },
+            {
+              "t": 11501.400000035763,
+              "bytes": 28537328
+            },
+            {
+              "t": 12001.400000035763,
+              "bytes": 29803773
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 30461388,
+          "maxGapMs": 502.5
+        },
+        {
+          "provider": "cachefly",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "route": "CacheFly",
+          "endpoint": "https://cachefly.cachefly.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "failed",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 0.09999996423721313,
+              "bytes": 0
+            }
+          ],
+          "confirmedLanes": 0,
+          "offeredBytes": 0,
+          "maxGapMs": 0.09999996423721313,
+          "reason": "Transfer failed"
+        },
+        {
+          "provider": "librespeed",
+          "direction": "download",
+          "pass": 2,
+          "purpose": "base",
+          "route": "la.speedtest.clouvider.net",
+          "endpoint": "https://la.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "received",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 501.60000002384186,
+              "bytes": 2555904
+            },
+            {
+              "t": 1001.1999999880791,
+              "bytes": 5046272
+            },
+            {
+              "t": 1500.800000011921,
+              "bytes": 7536640
+            },
+            {
+              "t": 2001.199999988079,
+              "bytes": 10092544
+            },
+            {
+              "t": 2501.300000011921,
+              "bytes": 12582912
+            },
+            {
+              "t": 3001.300000011921,
+              "bytes": 15073280
+            },
+            {
+              "t": 3500.600000023842,
+              "bytes": 17563648
+            },
+            {
+              "t": 4000.399999976158,
+              "bytes": 20054016
+            },
+            {
+              "t": 4500.5,
+              "bytes": 22544384
+            },
+            {
+              "t": 5000.399999976158,
+              "bytes": 25034752
+            },
+            {
+              "t": 5500.600000023842,
+              "bytes": 27590656
+            },
+            {
+              "t": 6000.5,
+              "bytes": 30081024
+            },
+            {
+              "t": 6500.5,
+              "bytes": 32571392
+            },
+            {
+              "t": 7000.399999976158,
+              "bytes": 35061760
+            },
+            {
+              "t": 7501.100000023842,
+              "bytes": 37552128
+            },
+            {
+              "t": 8001.199999988079,
+              "bytes": 40042496
+            },
+            {
+              "t": 8500.300000011921,
+              "bytes": 42598400
+            },
+            {
+              "t": 9000.600000023842,
+              "bytes": 45088768
+            },
+            {
+              "t": 9500.899999976158,
+              "bytes": 47579136
+            },
+            {
+              "t": 10000.5,
+              "bytes": 50069504
+            },
+            {
+              "t": 10501.199999988079,
+              "bytes": 52559872
+            },
+            {
+              "t": 11000.399999976158,
+              "bytes": 55050240
+            },
+            {
+              "t": 11500.300000011921,
+              "bytes": 57540608
+            },
+            {
+              "t": 12000.600000023842,
+              "bytes": 60030976
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 0,
+          "maxGapMs": 501.60000002384186
+        },
+        {
+          "provider": "librespeed",
+          "direction": "upload",
+          "pass": 2,
+          "purpose": "base",
+          "route": "la.speedtest.clouvider.net",
+          "endpoint": "https://la.speedtest.clouvider.net/",
+          "transport": "https",
+          "streams": 2,
+          "warmupMs": 2000,
+          "accounting": "completed-request",
+          "stopReason": "complete",
+          "points": [
+            {
+              "t": 0,
+              "bytes": 0
+            },
+            {
+              "t": 500.60000002384186,
+              "bytes": 376832
+            },
+            {
+              "t": 1000.8000000119209,
+              "bytes": 687818
+            },
+            {
+              "t": 1500.800000011921,
+              "bytes": 923896
+            },
+            {
+              "t": 2000.800000011921,
+              "bytes": 1237838
+            },
+            {
+              "t": 2500.600000023842,
+              "bytes": 1642552
+            },
+            {
+              "t": 3000.600000023842,
+              "bytes": 1903677
+            },
+            {
+              "t": 3500.699999988079,
+              "bytes": 2205233
+            },
+            {
+              "t": 4000.800000011921,
+              "bytes": 2547693
+            },
+            {
+              "t": 4500.699999988079,
+              "bytes": 2865313
+            },
+            {
+              "t": 5000.600000023842,
+              "bytes": 3172174
+            },
+            {
+              "t": 5500.800000011921,
+              "bytes": 3507443
+            },
+            {
+              "t": 6001.199999988079,
+              "bytes": 3848780
+            },
+            {
+              "t": 6500.600000023842,
+              "bytes": 4186257
+            },
+            {
+              "t": 7000.600000023842,
+              "bytes": 4452865
+            },
+            {
+              "t": 7500.600000023842,
+              "bytes": 4697417
+            },
+            {
+              "t": 8000.699999988079,
+              "bytes": 4998223
+            },
+            {
+              "t": 8501.5,
+              "bytes": 5320097
+            },
+            {
+              "t": 9000.800000011921,
+              "bytes": 5635530
+            },
+            {
+              "t": 9501.199999988079,
+              "bytes": 5967027
+            },
+            {
+              "t": 10000.5,
+              "bytes": 6281244
+            },
+            {
+              "t": 10501,
+              "bytes": 6596630
+            },
+            {
+              "t": 11000.699999988079,
+              "bytes": 6935929
+            },
+            {
+              "t": 11500.199999988079,
+              "bytes": 7233304
+            },
+            {
+              "t": 12000.699999988079,
+              "bytes": 7567068
+            }
+          ],
+          "confirmedLanes": 2,
+          "offeredBytes": 7735736,
+          "maxGapMs": 500.80000001192093
+        }
+      ],
+      "probes": [
+        {
+          "reference": "speed.cloudflare.com",
+          "samples": {
+            "idle": [
+              12.600000023841858,
+              13.699999988079071,
+              13.199999988079071,
+              13.100000023841858,
+              13.199999988079071,
+              13,
+              12.600000023841858,
+              13.199999988079071,
+              13.699999988079071,
+              13.100000023841858,
+              13.300000011920929,
+              12.399999976158142,
+              13,
+              13.599999964237213,
+              12.800000011920929,
+              13,
+              13.199999988079071,
+              14,
+              13.899999976158142,
+              12.399999976158142,
+              12.899999976158142,
+              13.099999964237213,
+              14.100000023841858,
+              12.800000011920929,
+              12.199999988079071,
+              13.100000023841858,
+              13.600000023841858,
+              12.899999976158142,
+              12.399999976158142,
+              13.100000023841858,
+              13.699999988079071,
+              13,
+              12.300000011920929,
+              13.100000023841858,
+              13.399999976158142,
+              13.199999988079071,
+              12.899999976158142,
+              13.100000023841858,
+              12.800000011920929,
+              13.699999988079071
+            ],
+            "download": [
+              13.199999988079071,
+              13.5,
+              13.699999988079071,
+              13,
+              12.599999964237213,
+              13.299999952316284,
+              13.300000011920929,
+              14,
+              12.199999988079071,
+              12.099999964237213,
+              12.399999976158142,
+              13.799999952316284,
+              13.399999976158142,
+              13.5,
+              13,
+              12.800000011920929,
+              12.5,
+              13.399999976158142,
+              13.300000011920929,
+              12.099999964237213,
+              12.199999988079071,
+              12.600000023841858,
+              12.599999964237213,
+              13.900000035762787,
+              13.699999988079071,
+              13.300000011920929,
+              12.899999976158142,
+              12.400000035762787,
+              12.300000011920929,
+              12.800000011920929,
+              13.199999988079071,
+              13.100000023841858,
+              13.400000035762787,
+              12.399999976158142,
+              12.400000035762787,
+              13.700000047683716,
+              12.599999964237213,
+              12.900000035762787,
+              12.399999976158142,
+              12.399999976158142,
+              12.5,
+              12.799999952316284,
+              13.299999952316284,
+              13.300000011920929,
+              13.300000011920929,
+              13.900000035762787,
+              12.300000011920929,
+              13.799999952316284,
+              12.799999952316284,
+              13.199999988079071,
+              13.099999964237213,
+              13.5,
+              14,
+              12.900000035762787,
+              13.899999976158142,
+              13.100000023841858,
+              12.800000011920929,
+              12.900000035762787,
+              13.099999964237213,
+              12.699999988079071,
+              14.100000023841858,
+              12.800000011920929,
+              13.5,
+              13.600000023841858,
+              13.800000011920929,
+              12.699999988079071,
+              12.800000011920929,
+              12.899999976158142,
+              13.100000023841858,
+              12.800000011920929,
+              12.699999988079071,
+              13.199999988079071,
+              12.799999952316284,
+              13.699999988079071,
+              13.300000011920929,
+              12.600000023841858,
+              12.699999988079071,
+              12.300000011920929,
+              13,
+              13.399999976158142
+            ],
+            "upload": [
+              12.099999964237213,
+              13.899999976158142,
+              13.899999976158142,
+              13.800000011920929,
+              12.5,
+              12.399999976158142,
+              12.899999976158142,
+              13.099999964237213,
+              13.600000023841858,
+              14,
+              12.900000035762787,
+              12.900000035762787,
+              12.799999952316284,
+              12.899999976158142,
+              12.699999988079071,
+              14.100000023841858,
+              13.700000047683716,
+              12.399999976158142,
+              13.100000023841858,
+              12.599999964237213,
+              12.900000035762787,
+              12,
+              12.199999988079071,
+              13.799999952316284,
+              13.699999988079071,
+              13.199999988079071,
+              12.699999988079071,
+              14.099999964237213,
+              13.099999964237213,
+              13.100000023841858,
+              13.600000023841858,
+              13.199999988079071,
+              13,
+              14.599999964237213,
+              13.5,
+              13.800000011920929,
+              13.700000047683716,
+              13.600000023841858,
+              13.100000023841858,
+              13.299999952316284,
+              14,
+              13.599999964237213,
+              12.900000035762787,
+              13.199999988079071,
+              12.699999988079071,
+              12.400000035762787,
+              13,
+              14.100000023841858,
+              12.400000035762787,
+              13.599999964237213,
+              12.300000011920929,
+              13.200000047683716,
+              13.100000023841858,
+              13.800000011920929,
+              13.100000023841858,
+              12.900000035762787,
+              14,
+              13.699999988079071,
+              12.900000035762787,
+              12.800000011920929,
+              12.199999988079071,
+              13.100000023841858,
+              13.5,
+              13.699999988079071,
+              13,
+              13.100000023841858,
+              12.5,
+              12.100000023841858,
+              13.899999976158142,
+              13.099999964237213,
+              13.399999976158142,
+              13,
+              13.100000023841858,
+              12.399999976158142,
+              14.199999988079071,
+              13.399999976158142,
+              12.5,
+              13.399999976158142,
+              13.5,
+              12.699999988079071
+            ]
+          },
+          "attempts": {
+            "idle": 40,
+            "download": 80,
+            "upload": 80
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        },
+        {
+          "reference": "la.speedtest.clouvider.net",
+          "samples": {
+            "idle": [
+              36.5,
+              36.60000002384186,
+              35.30000001192093,
+              36.39999997615814,
+              35.59999996423721,
+              35.200000047683716,
+              35.60000002384186,
+              37.80000001192093,
+              36.799999952316284,
+              36.299999952316284,
+              35.69999998807907,
+              36.89999997615814,
+              35.80000001192093,
+              36,
+              36.40000003576279,
+              36.799999952316284,
+              36.200000047683716,
+              43.200000047683716,
+              36.40000003576279,
+              36.5,
+              35.90000003576279,
+              38.40000003576279,
+              36.5,
+              36.5,
+              36.69999998807907,
+              36.10000002384186,
+              35.5,
+              35.60000002384186,
+              35.700000047683716,
+              36.69999998807907,
+              36.60000002384186,
+              36.40000003576279,
+              36.39999997615814,
+              35.19999998807907,
+              36.39999997615814,
+              36.09999996423721,
+              36.60000002384186,
+              36.40000003576279,
+              36.5,
+              35.89999997615814
+            ],
+            "download": [
+              35.40000003576279,
+              35.80000001192093,
+              36.59999996423721,
+              37.09999996423721,
+              35.39999997615814,
+              36,
+              35.69999998807907,
+              36.60000002384186,
+              37.80000001192093,
+              35.90000003576279,
+              36.39999997615814,
+              36.60000002384186,
+              37.30000001192093,
+              35.5,
+              36.59999996423721,
+              35.700000047683716,
+              36.19999998807907,
+              35.69999998807907,
+              35.60000002384186,
+              36,
+              35.19999998807907,
+              35.59999996423721,
+              35.89999997615814,
+              36.10000002384186,
+              36.80000001192093,
+              37.39999997615814,
+              35.5,
+              35.700000047683716,
+              36.69999998807907,
+              36.10000002384186,
+              35.30000001192093,
+              36.10000002384186,
+              35.89999997615814,
+              37,
+              35.80000001192093,
+              35.69999998807907,
+              36.80000001192093,
+              36.40000003576279,
+              36.09999996423721,
+              35.5,
+              36,
+              36,
+              36.5,
+              35.59999996423721,
+              35.5,
+              36,
+              35.60000002384186,
+              37,
+              35.59999996423721,
+              35.5,
+              36.89999997615814,
+              35.59999996423721,
+              36,
+              36.39999997615814,
+              36.39999997615814,
+              35.80000001192093,
+              35.39999997615814,
+              35.80000001192093,
+              36.10000002384186,
+              37.10000002384186,
+              36,
+              36.09999996423721,
+              36.69999998807907,
+              35.60000002384186,
+              37.5,
+              35.5,
+              35.60000002384186,
+              35.30000001192093,
+              35.799999952316284,
+              36.19999998807907,
+              36.39999997615814,
+              36.19999998807907,
+              36.19999998807907,
+              36,
+              36.30000001192093,
+              35.80000001192093
+            ],
+            "upload": [
+              36.09999996423721,
+              36.5,
+              36.19999998807907,
+              35.19999998807907,
+              35.5,
+              36.30000001192093,
+              36.60000002384186,
+              35.89999997615814,
+              35.69999998807907,
+              36.10000002384186,
+              36.30000001192093,
+              35.19999998807907,
+              36.5,
+              36.10000002384186,
+              37.60000002384186,
+              36.09999996423721,
+              36.5,
+              36.89999997615814,
+              35.60000002384186,
+              36.69999998807907,
+              36.19999998807907,
+              35.5,
+              36,
+              36.30000001192093,
+              35.80000001192093,
+              35.80000001192093,
+              35.30000001192093,
+              36.69999998807907,
+              35.5,
+              35.700000047683716,
+              36.39999997615814,
+              42.90000003576279,
+              35.5,
+              37.40000003576279,
+              36.89999997615814,
+              36.89999997615814,
+              36,
+              36.10000002384186,
+              36.10000002384186,
+              36.30000001192093,
+              36.10000002384186,
+              35.09999996423721,
+              36.80000001192093,
+              40.39999997615814,
+              39,
+              35.80000001192093,
+              35.90000003576279,
+              36.60000002384186,
+              41.10000002384186,
+              35.80000001192093,
+              36.89999997615814,
+              36.700000047683716,
+              35.90000003576279,
+              36.89999997615814,
+              37.299999952316284,
+              35.89999997615814,
+              36.19999998807907,
+              36.69999998807907,
+              35.69999998807907,
+              37,
+              35.19999998807907,
+              35.5,
+              36.80000001192093,
+              35.30000001192093,
+              36.19999998807907,
+              35.299999952316284,
+              36,
+              36,
+              35.90000003576279,
+              35.30000001192093,
+              35.30000001192093,
+              36.200000047683716,
+              36.200000047683716,
+              35.90000003576279,
+              36.09999996423721,
+              36.09999996423721
+            ]
+          },
+          "attempts": {
+            "idle": 40,
+            "download": 76,
+            "upload": 76
+          },
+          "failures": {
+            "idle": 0,
+            "download": 0,
+            "upload": 0
+          }
+        }
+      ],
+      "latency": {
+        "references": [
+          {
+            "reference": "speed.cloudflare.com",
+            "idle": {
+              "count": 40,
+              "median": 13.100000023841858,
+              "jitter": 0.8049999535083767,
+              "failed": 0,
+              "attempted": 40
+            },
+            "download": {
+              "count": 80,
+              "median": 13,
+              "jitter": 0.9000000357627869,
+              "failed": 0,
+              "attempted": 80
+            },
+            "upload": {
+              "count": 80,
+              "median": 13.100000023841858,
+              "jitter": 0.9999999433755882,
+              "failed": 0,
+              "attempted": 80
+            }
+          },
+          {
+            "reference": "la.speedtest.clouvider.net",
+            "idle": {
+              "count": 40,
+              "median": 36.400000005960464,
+              "jitter": 1.4300000071525574,
+              "failed": 0,
+              "attempted": 40
+            },
+            "download": {
+              "count": 76,
+              "median": 36,
+              "jitter": 1.1500000208616257,
+              "failed": 0,
+              "attempted": 76
+            },
+            "upload": {
+              "count": 76,
+              "median": 36.10000002384186,
+              "jitter": 1.8499999940395355,
+              "failed": 0,
+              "attempted": 76
+            }
+          }
+        ],
+        "ping": 24.75000001490116,
+        "jitter": 1.117499980330467,
+        "download": {
+          "ms": 24.5,
+          "delta": -0.2500000149011612,
+          "references": [
+            "speed.cloudflare.com",
+            "la.speedtest.clouvider.net"
+          ]
+        },
+        "upload": {
+          "ms": 24.600000023841858,
+          "delta": -0.14999999105930328,
+          "references": [
+            "speed.cloudflare.com",
+            "la.speedtest.clouvider.net"
+          ]
+        },
+        "failures": 0,
+        "attempts": 392
+      },
+      "download": {
+        "sustainedMbps": 29.982973897442648,
+        "ceilingMbps": 39.95314278842442,
+        "fastest": {
+          "network": "Clouvider",
+          "provider": "librespeed",
+          "route": "la.speedtest.clouvider.net",
+          "runs": [
+            40.005974818189586,
+            39.95314278842442
+          ],
+          "mbps": 39.95314278842442
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 19.98638912366698,
+            "passes": [
+              19.986421978049503,
+              19.986356272898366
+            ],
+            "variation": {
+              "lower": 19.986356272898366,
+              "upper": 19.986421978049503
+            }
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 39.979558671218314,
+            "passes": [
+              40.005974818189586,
+              39.95314278842442
+            ],
+            "variation": {
+              "lower": 39.95314278842442,
+              "upper": 40.005974818189586
+            }
+          }
+        ],
+        "tied": [
+          "librespeed"
+        ],
+        "qualification": "measured",
+        "measuredMs": 39998,
+        "measuredBytes": 149906624,
+        "samples": 80,
+        "repeatability": {
+          "lower": 19.98638912366698,
+          "upper": 39.979558671218314
+        },
+        "warnings": [
+          "cachefly: Transfer failed",
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "upload": {
+        "sustainedMbps": 12.491354778526906,
+        "ceilingMbps": 19.911494059714915,
+        "fastest": {
+          "network": "Cloudflare",
+          "provider": "cloudflare",
+          "route": "speed.cloudflare.com",
+          "runs": [
+            19.96311766232945,
+            19.911494059714915
+          ],
+          "mbps": 19.911494059714915
+        },
+        "contributors": [
+          {
+            "network": "Cloudflare",
+            "provider": "cloudflare",
+            "weight": 0.5,
+            "mbps": 19.937306119147927,
+            "passes": [
+              19.96311766232945,
+              19.911494059714915
+            ],
+            "variation": {
+              "lower": 19.911494059714915,
+              "upper": 19.96311766232945
+            }
+          },
+          {
+            "network": "Clouvider",
+            "provider": "librespeed",
+            "weight": 0.5,
+            "mbps": 5.045403437905885,
+            "passes": [
+              5.027373683848124,
+              5.0634346343584165
+            ],
+            "variation": {
+              "lower": 5.027373683848124,
+              "upper": 5.0634346343584165
+            }
+          }
+        ],
+        "tied": [
+          "cloudflare"
+        ],
+        "qualification": "measured",
+        "measuredMs": 40000,
+        "measuredBytes": 62455657,
+        "samples": 80,
+        "repeatability": {
+          "lower": 5.045403437905885,
+          "upper": 19.937306119147927
+        },
+        "warnings": [
+          "Network speeds differed by over 20%"
+        ]
+      },
+      "primaryProviders": {
+        "download": [
+          "cloudflare",
+          "librespeed"
+        ],
+        "upload": [
+          "cloudflare",
+          "librespeed"
+        ]
+      },
+      "elapsedMs": 102146.59999996424,
+      "byteLimit": 20000000000,
+      "budgetBytes": 256084041,
+      "bytesTransferred": 254431828,
+      "stopReason": "complete"
+    },
+    "issues": []
+  }
+]

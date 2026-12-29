@@ -6,50 +6,18 @@ import type {
   DirectionEstimate,
 } from '../services/measurement-v5';
 
+import type { Outcome, RunRecord, Trace } from '../services/v6/score';
+
 type Value = number | null;
-type Job = {
-  provider: string;
-  direction: Direction;
-  purpose: 'base' | 'confirm' | 'diagnostic';
-  pass: number;
-  reason?: string;
-  traceIndex?: number;
-};
-export type Live = SpeedTestProgress & {
-  step?: Omit<Job, 'provider'> & { runId: string; index: number; count: number };
-};
-export type PassTrace = MeasurementTrace & Partial<Job> & { reason?: string; maxGapMs?: number };
-type Source = {
-  network: string;
-  provider: string;
-  weight: number;
-  mbps: number;
-  passes: number[];
-  variation: DirectionEstimate['repeatability'];
-};
-type Estimate = DirectionEstimate & {
-  contributors?: Source[];
-  fastest?: { network: string; runs: number[] } | null;
-  tied?: string[];
-};
-type Probe = { count: number; median: Value; jitter: Value; failed: number; attempted: number };
-type Load = { ms: Value; delta: Value; references: string[] };
-type Latency = {
-  ping: Value;
-  jitter: Value;
-  download: Load;
-  upload: Load;
-  failures: number;
-  attempts: number;
-  references: ({ reference: string } & Record<Direction | 'idle', Probe>)[];
-};
+export type Live = SpeedTestProgress;
+export type PassTrace = MeasurementTrace & Partial<Pick<Trace, 'pass' | 'purpose' | 'reason' | 'maxGapMs'>>;
+type Estimate = DirectionEstimate & Partial<Pick<RunRecord[Direction], 'contributors' | 'fastest' | 'tied'>>;
 export type RecordView = Omit<MeasurementSummary, Direction | 'traces'> &
   Record<Direction, Estimate> & {
-    jobs?: Job[];
+    jobs?: Outcome[];
     traces: PassTrace[];
-    latency?: Latency;
+    latency?: RunRecord['latency'];
   };
-type Input = SpeedTestResult & { v6?: RecordView & { latency: Latency } };
 export const labels = ['Download', 'Upload', 'Ping', 'Jitter'] as const;
 export const stopLabels = {
   complete: 'Test complete',
@@ -60,7 +28,7 @@ export const stopLabels = {
   'network-change': 'Network changed',
   failed: 'Test failed',
 };
-export function readResult(result: Input | null) {
+export function readResult(result: SpeedTestResult | null) {
   if (!result) return null;
   const record: RecordView | undefined = result.v6 ?? result.measurement;
   if (!record) return null;

@@ -1,0 +1,572 @@
+{
+  "capturedAt": "2026-12-29T07:13:37.828Z",
+  "browserVersion": "153.0.8010.12",
+  "method": "6.0",
+  "kind": "Production deck with loopback acquisition and alternating motion preference",
+  "limitations": "Same component, half-wound initial tape, direction, live updates and clock in each arm. The reduced-motion preference changes. Download counts are server writes. CPU throttling is not a physical mobile device.",
+  "comparisons": [
+    {
+      "cpuRate": 1,
+      "direction": "download",
+      "pairs": [
+        {
+          "pair": 0,
+          "regressionPct": -0.021596949600000137
+        }
+      ],
+      "medianRegressionPct": -0.021596949600000137
+    },
+    {
+      "cpuRate": 1,
+      "direction": "upload",
+      "pairs": [
+        {
+          "pair": 0,
+          "regressionPct": -0.2763542405946895
+        }
+      ],
+      "medianRegressionPct": -0.2763542405946895
+    }
+  ],
+  "errors": [],
+  "rows": [
+    {
+      "cpuRate": 1,
+      "direction": "download",
+      "pair": 0,
+      "motion": false,
+      "deliveredMbps": 20.040273027332596,
+      "trace": {
+        "provider": "cloudflare",
+        "direction": "download",
+        "pass": 1,
+        "purpose": "base",
+        "route": "localhost",
+        "endpoint": "http://127.0.0.1:52697",
+        "transport": "https",
+        "streams": 2,
+        "warmupMs": 2000,
+        "accounting": "received",
+        "stopReason": "complete",
+        "points": [
+          {
+            "t": 0,
+            "bytes": 0
+          },
+          {
+            "t": 501.2999999523163,
+            "bytes": 1179648
+          },
+          {
+            "t": 1002.0999999642372,
+            "bytes": 2458752
+          },
+          {
+            "t": 1500.0999999642372,
+            "bytes": 3703936
+          },
+          {
+            "t": 2001.3999999761581,
+            "bytes": 4949120
+          },
+          {
+            "t": 2501.2999999523163,
+            "bytes": 6196608
+          },
+          {
+            "t": 3001.5,
+            "bytes": 7441792
+          },
+          {
+            "t": 3501.399999976158,
+            "bytes": 8686976
+          },
+          {
+            "t": 4001.399999976158,
+            "bytes": 9932160
+          },
+          {
+            "t": 4500.799999952316,
+            "bytes": 11203023
+          },
+          {
+            "t": 5001.099999964237,
+            "bytes": 12448207
+          },
+          {
+            "t": 5501.699999988079,
+            "bytes": 13693391
+          },
+          {
+            "t": 6001.699999988079,
+            "bytes": 14938575
+          },
+          {
+            "t": 6501.699999988079,
+            "bytes": 16193850
+          },
+          {
+            "t": 7001.199999988079,
+            "bytes": 17439034
+          },
+          {
+            "t": 7501.399999976158,
+            "bytes": 18684218
+          },
+          {
+            "t": 8001.599999964237,
+            "bytes": 19929402
+          },
+          {
+            "t": 8501.199999988079,
+            "bytes": 21186301
+          },
+          {
+            "t": 9001.099999964237,
+            "bytes": 22431485
+          },
+          {
+            "t": 9500.599999964237,
+            "bytes": 23742205
+          },
+          {
+            "t": 10000.599999964237,
+            "bytes": 24987389
+          }
+        ],
+        "confirmedLanes": 2,
+        "offeredBytes": 0,
+        "maxGapMs": 501.30000001192093,
+        "protocol": "http/1.1"
+      },
+      "estimate": {
+        "sustainedMbps": 20.040273027332596
+      },
+      "startedAt": 1798528374766.6,
+      "initial": [
+        "translate(108 405) rotate(-1950.985)",
+        "translate(892 405) rotate(-1896.985)",
+        "translate(258 260) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(746 260) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)"
+      ],
+      "rotations": [
+        "translate(108 405) rotate(-1950.985)",
+        "translate(892 405) rotate(-1896.985)",
+        "translate(258 260) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(746 260) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)"
+      ],
+      "moved": false
+    },
+    {
+      "cpuRate": 1,
+      "direction": "download",
+      "pair": 0,
+      "motion": true,
+      "deliveredMbps": 20.04460111499801,
+      "trace": {
+        "provider": "cloudflare",
+        "direction": "download",
+        "pass": 1,
+        "purpose": "base",
+        "route": "localhost",
+        "endpoint": "http://127.0.0.1:52697",
+        "transport": "https",
+        "streams": 2,
+        "warmupMs": 2000,
+        "accounting": "received",
+        "stopReason": "complete",
+        "points": [
+          {
+            "t": 0,
+            "bytes": 0
+          },
+          {
+            "t": 500.9000000357628,
+            "bytes": 1179648
+          },
+          {
+            "t": 1001.6999999880791,
+            "bytes": 2458752
+          },
+          {
+            "t": 1500.5,
+            "bytes": 3703936
+          },
+          {
+            "t": 2000.5,
+            "bytes": 4949120
+          },
+          {
+            "t": 2500.5,
+            "bytes": 6196608
+          },
+          {
+            "t": 3000.699999988079,
+            "bytes": 7441792
+          },
+          {
+            "t": 3500.400000035763,
+            "bytes": 8686976
+          },
+          {
+            "t": 4000.600000023842,
+            "bytes": 9932160
+          },
+          {
+            "t": 4500.300000011921,
+            "bytes": 11203180
+          },
+          {
+            "t": 5000.300000011921,
+            "bytes": 12448364
+          },
+          {
+            "t": 5500.699999988079,
+            "bytes": 13693548
+          },
+          {
+            "t": 6001.400000035763,
+            "bytes": 14938732
+          },
+          {
+            "t": 6501.5,
+            "bytes": 16194279
+          },
+          {
+            "t": 7001.5,
+            "bytes": 17439463
+          },
+          {
+            "t": 7501.5,
+            "bytes": 18684647
+          },
+          {
+            "t": 8001.199999988079,
+            "bytes": 19929831
+          },
+          {
+            "t": 8501.300000011921,
+            "bytes": 21192132
+          },
+          {
+            "t": 9000.5,
+            "bytes": 22437316
+          },
+          {
+            "t": 9501.800000011921,
+            "bytes": 23682500
+          },
+          {
+            "t": 10000.300000011921,
+            "bytes": 24993220
+          }
+        ],
+        "confirmedLanes": 2,
+        "offeredBytes": 0,
+        "maxGapMs": 501.30000001192093,
+        "protocol": "http/1.1"
+      },
+      "estimate": {
+        "sustainedMbps": 20.04460111499801
+      },
+      "startedAt": 1798528385772.4001,
+      "initial": [
+        "translate(108 405) rotate(-1950.985)",
+        "translate(892 405) rotate(-1896.985)",
+        "translate(258 260) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(746 260) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)"
+      ],
+      "rotations": [
+        "translate(108 405) rotate(-3630.537)",
+        "translate(892 405) rotate(-3576.537)",
+        "translate(258 260) rotate(-837.132)",
+        "translate(256 257) rotate(-837.132)",
+        "translate(256 257) rotate(-837.132)",
+        "translate(746 260) rotate(-834.791)",
+        "translate(744 257) rotate(-834.791)",
+        "translate(744 257) rotate(-834.791)"
+      ],
+      "moved": true
+    },
+    {
+      "cpuRate": 1,
+      "direction": "upload",
+      "pair": 0,
+      "motion": false,
+      "deliveredMbps": 19.98304911886014,
+      "trace": {
+        "provider": "cloudflare",
+        "direction": "upload",
+        "pass": 1,
+        "purpose": "base",
+        "route": "localhost",
+        "endpoint": "http://127.0.0.1:52697",
+        "transport": "https",
+        "streams": 2,
+        "warmupMs": 2000,
+        "accounting": "completed-request",
+        "stopReason": "complete",
+        "points": [
+          {
+            "t": 0,
+            "bytes": 0
+          },
+          {
+            "t": 500.89999997615814,
+            "bytes": 1032192
+          },
+          {
+            "t": 1001.1999999880791,
+            "bytes": 2379962
+          },
+          {
+            "t": 1500.5,
+            "bytes": 3674111
+          },
+          {
+            "t": 2000.5999999642372,
+            "bytes": 4641493
+          },
+          {
+            "t": 2501.300000011921,
+            "bytes": 5626562
+          },
+          {
+            "t": 3001.899999976158,
+            "bytes": 6916414
+          },
+          {
+            "t": 3501.199999988079,
+            "bytes": 8237006
+          },
+          {
+            "t": 4001.300000011921,
+            "bytes": 9533079
+          },
+          {
+            "t": 4501.199999988079,
+            "bytes": 10829145
+          },
+          {
+            "t": 5001.800000011921,
+            "bytes": 12168122
+          },
+          {
+            "t": 5501.300000011921,
+            "bytes": 13446527
+          },
+          {
+            "t": 6001.300000011921,
+            "bytes": 14786185
+          },
+          {
+            "t": 6501.699999988079,
+            "bytes": 16052137
+          },
+          {
+            "t": 7001.399999976158,
+            "bytes": 17350579
+          },
+          {
+            "t": 7501.800000011921,
+            "bytes": 18665588
+          },
+          {
+            "t": 8000.599999964237,
+            "bytes": 19964459
+          },
+          {
+            "t": 8501.800000011921,
+            "bytes": 20592098
+          },
+          {
+            "t": 9001.399999976158,
+            "bytes": 21897487
+          },
+          {
+            "t": 9502,
+            "bytes": 23218887
+          },
+          {
+            "t": 10001.599999964237,
+            "bytes": 24545744
+          }
+        ],
+        "confirmedLanes": 2,
+        "offeredBytes": 25178900,
+        "maxGapMs": 501.2000000476837
+      },
+      "estimate": {
+        "sustainedMbps": 19.901763279590053
+      },
+      "startedAt": 1798528396777.5,
+      "initial": [
+        "translate(108 405) rotate(-1950.985)",
+        "translate(892 405) rotate(-1896.985)",
+        "translate(258 260) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(746 260) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)"
+      ],
+      "rotations": [
+        "translate(108 405) rotate(-1950.985)",
+        "translate(892 405) rotate(-1896.985)",
+        "translate(258 260) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(746 260) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)"
+      ],
+      "moved": false
+    },
+    {
+      "cpuRate": 1,
+      "direction": "upload",
+      "pair": 0,
+      "motion": true,
+      "deliveredMbps": 20.038273122500232,
+      "trace": {
+        "provider": "cloudflare",
+        "direction": "upload",
+        "pass": 1,
+        "purpose": "base",
+        "route": "localhost",
+        "endpoint": "http://127.0.0.1:52697",
+        "transport": "https",
+        "streams": 2,
+        "warmupMs": 2000,
+        "accounting": "completed-request",
+        "stopReason": "complete",
+        "points": [
+          {
+            "t": 0,
+            "bytes": 0
+          },
+          {
+            "t": 501.0999999642372,
+            "bytes": 1032192
+          },
+          {
+            "t": 1000.6999999880791,
+            "bytes": 2328119
+          },
+          {
+            "t": 1500.800000011921,
+            "bytes": 3656737
+          },
+          {
+            "t": 2001.199999988079,
+            "bytes": 4627253
+          },
+          {
+            "t": 2500.399999976158,
+            "bytes": 5907379
+          },
+          {
+            "t": 3000.599999964237,
+            "bytes": 7240591
+          },
+          {
+            "t": 3501.300000011921,
+            "bytes": 8217462
+          },
+          {
+            "t": 4000.300000011921,
+            "bytes": 9531419
+          },
+          {
+            "t": 4502.5,
+            "bytes": 10814122
+          },
+          {
+            "t": 5002.199999988079,
+            "bytes": 12171390
+          },
+          {
+            "t": 5502.399999976158,
+            "bytes": 13465634
+          },
+          {
+            "t": 6001.199999988079,
+            "bytes": 14783933
+          },
+          {
+            "t": 6501.099999964237,
+            "bytes": 15756799
+          },
+          {
+            "t": 7002.399999976158,
+            "bytes": 17038476
+          },
+          {
+            "t": 7501.099999964237,
+            "bytes": 18394063
+          },
+          {
+            "t": 8000.899999976158,
+            "bytes": 19681323
+          },
+          {
+            "t": 8500.300000011921,
+            "bytes": 20979441
+          },
+          {
+            "t": 9002.300000011921,
+            "bytes": 22269528
+          },
+          {
+            "t": 9500.300000011921,
+            "bytes": 23588842
+          },
+          {
+            "t": 10006.399999976158,
+            "bytes": 24924363
+          }
+        ],
+        "confirmedLanes": 2,
+        "offeredBytes": 25559228,
+        "maxGapMs": 506.0999999642372
+      },
+      "estimate": {
+        "sustainedMbps": 20.28392544848871
+      },
+      "startedAt": 1798528407785.5,
+      "initial": [
+        "translate(108 405) rotate(-1950.985)",
+        "translate(892 405) rotate(-1896.985)",
+        "translate(258 260) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(256 257) rotate(-401.765)",
+        "translate(746 260) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)",
+        "translate(744 257) rotate(-480.506)"
+      ],
+      "rotations": [
+        "translate(108 405) rotate(-270.724)",
+        "translate(892 405) rotate(-216.724)",
+        "translate(258 260) rotate(-47.342)",
+        "translate(256 257) rotate(-47.342)",
+        "translate(256 257) rotate(-47.342)",
+        "translate(746 260) rotate(-44.929)",
+        "translate(744 257) rotate(-44.929)",
+        "translate(744 257) rotate(-44.929)"
+      ],
+      "moved": true
+    }
+  ]
+}
