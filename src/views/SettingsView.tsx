@@ -1,41 +1,274 @@
-// Copyright (c) 2026 QubeTX - ES Development LLC. All rights reserved.
-
-import { Link } from 'react-router-dom';
-import { useSpeedTestContext } from '../store/SpeedTestContext';
 import { useNetworkInfo } from '../hooks/useNetworkInfo';
-import type { SpeedUnit } from '../types/speedtest';
-import './instrument-v5.css';
+import { useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { useSpeedTestContext } from '../store/SpeedTestContext';
+import { useAppearance } from '../presentation/Appearance';
+import { Icon, Toggle, Options, policy } from '../presentation/Controls';
+import type { icons } from '../presentation/icons';
+import { profiles } from '../presentation/method';
+import { bytes } from '../presentation/readings';
+import { usePanel } from '../components/mechanism/usePanel';
+import { Panel } from '../components/mechanism/TapeMechanism';
+import { clamp } from '../components/mechanism/transport';
+import silver from '../components/mechanism/dial-silver.svg?raw';
+import graphite from '../components/mechanism/dial-graphite.svg?raw';
 
-const DATA_OPTIONS = [
-  { label: 'Profile default', value: undefined }, { label: '250 MB', value: 250_000_000 },
-  { label: '1 GB', value: 1_000_000_000 }, { label: '5 GB', value: 5_000_000_000 }, { label: '20 GB', value: 20_000_000_000 },
-];
-const UNITS: SpeedUnit[] = ['auto', 'Mbps', 'Kbps', 'Gbps'];
-
-export default function SettingsView() {
-  const { settings, updateSettings } = useSpeedTestContext();
-  const network = useNetworkInfo();
-  return <main className="v5-instrument">
-    <header className="v5-top"><span className="v5-brand">Settings</span><nav aria-label="Instrument navigation"><Link to="/">Back to test</Link></nav></header>
-    <div className="v5-settings">
-      <section aria-labelledby="data-policy-heading"><h2 id="data-policy-heading">M-Lab data policy</h2>
-        <label className="v5-setting-toggle"><input type="checkbox" checked={settings.dataPolicyAccepted} onChange={e => updateSettings({ dataPolicyAccepted: e.target.checked })} /><span>Allow M-Lab to publish my IP address and measurement results.</span></label>
-        <p>Consent enables MSAK as a second primary network and NDT7 as a separate single-stream comparison. Without consent, Cloudflare supplies the primary result. <a href="https://www.measurementlab.net/tests/ndt/" target="_blank" rel="noreferrer">Read M-Lab's data policy</a>.</p>
-      </section>
-      <section aria-labelledby="data-ceiling-heading"><h2 id="data-ceiling-heading">Data ceiling</h2>
-        <p>Quick ends within 90 seconds; Deep within five minutes. Their default ceilings allow up to 5 GB and 20 GB of synthetic payload. Protocol overhead is additional. Limits preserve usable partial results.</p>
-        <div className="v5-setting-choices" aria-label="Payload ceiling">{DATA_OPTIONS.map(option => <button key={option.label} aria-pressed={settings.maxBytes === option.value} onClick={() => updateSettings({ maxBytes: option.value })}>{option.label}</button>)}</div>
-      </section>
-      <section aria-labelledby="units-heading"><h2 id="units-heading">Display units</h2>
-        <div className="v5-setting-choices" aria-label="Speed display units">{UNITS.map(unit => <button key={unit} aria-pressed={settings.speedUnit === unit} onClick={() => updateSettings({ speedUnit: unit })}>{unit === 'auto' ? 'Auto' : unit}</button>)}</div>
-      </section>
-      <section aria-labelledby="options-heading"><h2 id="options-heading">Options</h2>
-        <label className="v5-setting-toggle"><input type="checkbox" checked={settings.autoCopyResults} onChange={e => updateSettings({ autoCopyResults: e.target.checked })} /><span>Automatically copy completed results</span></label>
-        <label className="v5-setting-toggle"><input type="checkbox" checked={settings.soundEffects} onChange={e => updateSettings({ soundEffects: e.target.checked })} /><span>Sound effects</span></label>
-        <p>Motion follows your system's reduced-motion preference.</p>
-      </section>
-      {network.available && network.type ? <section><h2>Connection</h2><p>{network.type}</p></section> : null}
+const limits = [undefined, 250e6, 1e9, 5e9, 20e9];
+const names = limits.map((limit) => (limit ? bytes(limit) : 'Default'));
+const units = ['auto', 'Mbps', 'Kbps', 'Gbps'] as const;
+const finishes = ['System', 'Light', 'Dark'] as const;
+const bounded = (index: number) => Math.round(4 * clamp(index / 4));
+function dialAt(e: PointerEvent<HTMLDivElement>) {
+  const r = e.currentTarget.getBoundingClientRect(),
+    dx = e.clientX - r.left - r.width / 2,
+    dy = e.clientY - r.top - r.height / 2;
+  return { a: (Math.atan2(dx, -dy) * 180) / Math.PI, edge: Math.hypot(dx, dy) / r.width };
+}
+function Dial({
+  index,
+  change,
+  defaultName,
+}: {
+  index: number;
+  change: (i: number) => void;
+  defaultName: string;
+}) {
+  const { ref, dark, steady } = usePanel();
+  const tune = useRef(index),
+    anim = useRef(0);
+  const drag = useRef<{
+    x: number;
+    y: number;
+    at: number;
+    radial: boolean;
+    angle: number;
+    turn: number;
+    moved: boolean;
+  } | null>(null);
+  const [revision, bump] = useState(0);
+  function turn(angle: number, carriage = angle) {
+    const node = ref.current!,
+      a = -120 + 60 * angle;
+    tune.current = angle;
+    for (const id of ['#lug', '#grip']) node.querySelector(id)!.setAttribute('transform', 'rotate(' + a + ')');
+    node.querySelector('#carriage')!.setAttribute('transform', 'translate(' + (82 + 72 * carriage) + ' 0)');
+  }
+  useLayoutEffect(() => {
+    const from = tune.current,
+      t0 = performance.now(),
+      distance = Math.abs(index - from),
+      duration = 310 + 60 * distance;
+    if (drag.current) return;
+    if (steady || distance < 0.01) {
+      turn(index);
+      return;
+    }
+    function step(now: number) {
+      const t = clamp((now - t0) / duration);
+      const p = 1 - Math.exp(-7 * t) * (1 + 7 * t),
+        v = clamp((t - 0.038) / 0.962);
+      const detent = Math.exp(-((1 - t) * 8)) * Math.sin(14 * (1 - t)) * 0.031;
+      const dial = from + (index - from) * p + Math.sign(index - from) * detent;
+      const carriage =
+        from +
+        (index - from) * (1 - Math.exp(-7.7 * v) * (1 + 7.7 * v)) +
+        0.021 * Math.sin(15 * v) * Math.pow(v, 3);
+      if (t < 1) {
+        turn(dial, carriage);
+        anim.current = requestAnimationFrame(step);
+      } else turn(index);
+    }
+    anim.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(anim.current);
+  }, [index, revision, dark, steady]);
+  return (
+    <div
+      className="instrument"
+      id="radio"
+      ref={ref}
+      onClick={(e) => {
+        const rect = e.currentTarget.getBoundingClientRect(),
+          x = ((e.clientX - rect.left) / rect.width) * 620,
+          y = ((e.clientY - rect.top) / rect.height) * 216;
+        if (x > 35 && x < 406 && y > 59 && y < 165) change(bounded((x - 82) / 72));
+      }}
+    >
+      <Panel art={dark ? graphite : silver} />
+      <div
+        role="slider"
+        className="tuner"
+        tabIndex={0}
+        aria-label="Data limit dial"
+        aria-valuemin={0}
+        aria-valuemax={4}
+        aria-valuenow={index}
+        aria-valuetext={index ? names[index] : defaultName}
+        onKeyDown={(e) => {
+          const keys: Record<string, number> = {
+            Home: 0,
+            End: 4,
+            ArrowDown: index - 1,
+            ArrowLeft: index - 1,
+            ArrowUp: index + 1,
+            ArrowRight: index + 1,
+          };
+          if (Object.prototype.hasOwnProperty.call(keys, e.key)) {
+            e.preventDefault();
+            change(bounded(keys[e.key]));
+          }
+        }}
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          e.currentTarget.focus({ preventScroll: true });
+          const q = dialAt(e);
+          drag.current = {
+            x: e.clientX,
+            y: e.clientY,
+            at: tune.current,
+            radial: q.edge > 0.24,
+            angle: q.a,
+            turn: 0,
+            moved: false,
+          };
+          cancelAnimationFrame(anim.current);
+        }}
+        onPointerMove={(e) => {
+          const d = drag.current;
+          if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const dx = e.clientX - d.x,
+            dy = e.clientY - d.y;
+          if (Math.hypot(dx, dy) > 3) d.moved = true;
+          if (!d.moved) return;
+          const q = dialAt(e);
+          if (d.radial && q.edge > 0.08) {
+            const delta = ((q.a - d.angle + 540) % 360) - 180;
+            d.turn = Math.max(-d.at * 60, Math.min((4 - d.at) * 60, d.turn + delta));
+            d.angle = q.a;
+          }
+          const next =
+            4 * clamp((d.at + (d.radial ? d.turn / 60 : (dx - dy) / (e.currentTarget.clientWidth * 0.52))) / 4);
+          turn(steady ? Math.round(next) : next);
+        }}
+        onPointerUp={(e) => {
+          const d = drag.current;
+          if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+          const q = dialAt(e);
+          const next = d.moved ? bounded(tune.current) : q.edge < 0.14 ? index : bounded((q.a + 120) / 60);
+          drag.current = null;
+          change(next);
+          bump((n) => n + 1);
+        }}
+        onLostPointerCapture={() => {
+          if (drag.current) {
+            drag.current = null;
+            bump((n) => n + 1);
+          }
+        }}
+      />
     </div>
-    <footer className="v5-footer"><span>QUBETX / NETWORK INSTRUMENTS</span><Link to="/how-it-works">Methodology 5</Link></footer>
-  </main>;
+  );
+}
+function Row({
+  icon,
+  title,
+  description,
+  children,
+  choices = false,
+}: {
+  icon: keyof typeof icons;
+  title: string;
+  description: ReactNode;
+  children: ReactNode;
+  choices?: boolean;
+}) {
+  return (
+    <div className={'setting line' + (choices ? ' units' : '')}>
+      <div className="rtitle">
+        <Icon name={icon} />
+        <div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+export default function SettingsView() {
+  const network = useNetworkInfo();
+  const { settings, updateSettings } = useSpeedTestContext();
+  const { finish, change } = useAppearance();
+  const index = Math.max(0, limits.indexOf(settings.maxBytes));
+  const set = (i: number) => updateSettings({ maxBytes: limits[i] });
+  const profile = settings.testProfile,
+    cap = bytes(settings.maxBytes ?? profiles[profile].defaultMaxBytes);
+  return (
+    <article id="settings" className="arrive">
+      <h1>Settings</h1>
+      <section className="feature">
+        <div className="copy">
+          <h2>Data limit per test</h2>
+          <p aria-live="polite">
+            {index
+              ? 'The next test can use up to ' + cap
+              : (profile === 'fast' ? 'Quick' : 'Deep') + ' allows up to ' + cap + ' by default'}
+            . Network overhead is extra.
+          </p>
+          <Options options={names} index={index} label="Data limit for next test" choose={set} />
+        </div>
+        <Dial index={index} change={set} defaultName={'Profile default, ' + cap} />
+      </section>
+      <Row title="Speed units" icon="units" description="Auto picks a unit to fit the reading." choices>
+        <Options
+          label="Speed units"
+          options={['Auto', ...units.slice(1)]}
+          index={Math.max(0, units.indexOf(settings.speedUnit))}
+          choose={(i) => updateSettings({ speedUnit: units[i] })}
+        />
+      </Row>
+      <Row title="Appearance" icon="sun" description="System follows your device’s theme." choices>
+        <Options
+          label="Appearance"
+          options={[...finishes]}
+          index={finishes.indexOf(finish)}
+          choose={(i) => change(finishes[i])}
+        />
+      </Row>
+      <Row
+        title="M-Lab data sharing"
+        icon="shield"
+        description={<>Allow M-Lab to publish your IP address and results. {policy}</>}
+      >
+        <Toggle
+          label="M-Lab data sharing"
+          checked={settings.dataPolicyAccepted === true}
+          change={(dataPolicyAccepted) => updateSettings({ dataPolicyAccepted })}
+        />
+      </Row>
+      <Row
+        title="Copy results automatically"
+        icon="clipboard"
+        description="Copy the report, including network details, after a test."
+      >
+        <Toggle
+          label="Copy results automatically"
+          checked={settings.autoCopyResults}
+          change={(autoCopyResults) => updateSettings({ autoCopyResults })}
+        />
+      </Row>
+      <Row title="Sound effects" icon="sound" description="Play a click when you use the test controls.">
+        <Toggle
+          label="Sound effects"
+          checked={settings.soundEffects}
+          change={(soundEffects) => updateSettings({ soundEffects })}
+        />
+      </Row>
+      {network.available && network.type && (
+        <div className="setting line">
+          <h3>Connection</h3>
+          <p>{network.type}</p>
+        </div>
+      )}
+    </article>
+  );
 }

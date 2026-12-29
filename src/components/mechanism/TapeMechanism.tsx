@@ -1,22 +1,225 @@
-// Copyright (c) 2026 QubeTX - ES Development LLC. All rights reserved.
-import { useReelDrive } from '../../hooks/useReelDrive';
-import TapeReel from './TapeReel';
-import { CASSETTE_SHELL } from './cassette-shell';
-import { fontFamilies } from '../../theme/tokens';
-import type { TestPhase } from '../../types/speedtest';
+import { memo, useLayoutEffect, useRef, useState } from 'react';
+import silver from './deck-silver.svg?raw';
+import graphite from './deck-graphite.svg?raw';
+import { useAppearance } from '../../presentation/Appearance';
+import { currentStep, rate, timing, timer, type Live } from '../../presentation/readings';
+import type { SpeedUnit, TestPhase } from '../../types/speedtest';
+import { drive, type Signal } from './drive';
 
-interface Props { phase: TestPhase; currentSpeed?: number; downloadProgress?: number; uploadProgress?: number; onPress: () => void; disabled?: boolean; resetting?: boolean }
-export default function TapeMechanism({ phase, currentSpeed = 0, downloadProgress = 0, uploadProgress = 0, onPress, disabled, resetting = false }: Props) {
-  const active = phase !== 'idle' && phase !== 'complete' && phase !== 'error';
-  const drive = useReelDrive({ phase, mbps: currentSpeed, dlProgress: downloadProgress / 100, ulProgress: uploadProgress / 100 });
-  const label = resetting ? 'REWIND' : active ? 'STOP' : phase === 'complete' ? 'NEW TEST' : phase === 'error' ? 'RETRY' : 'START';
-  return <button className="cassette-transport" onClick={onPress} disabled={disabled} aria-disabled={resetting || undefined} aria-label={resetting ? 'Resetting speed test' : `${label.toLowerCase()} speed test`}
-    style={{ display: 'block', width: '100%', maxWidth: 470, aspectRatio: '360 / 200', position: 'relative', border: 0, background: 'transparent', padding: 0, color: '#111', cursor: disabled ? 'default' : 'pointer', touchAction: 'manipulation' }}>
-    <style>{`.cassette-transport:active:not(:disabled){transform:translateY(2px)}.cassette-transport:focus-visible{outline:3px solid #111;outline-offset:5px;border-radius:18px}.cassette-reel svg{width:100%;height:100%}@keyframes probe-pulse{from{opacity:1}to{opacity:.2}}.cassette-probing{animation:probe-pulse .6s ease-in-out infinite alternate}@media(prefers-reduced-motion:reduce){.cassette-probing{animation:none}}`}</style>
-    <span className="cassette-housing" aria-hidden="true" style={{ position: 'absolute', inset: 0 }} dangerouslySetInnerHTML={{ __html: CASSETTE_SHELL }} />
-    <span className="cassette-reel" aria-hidden="true" style={{ position: 'absolute', left: '9.722%', top: '12.5%', width: '27.778%', aspectRatio: '1' }}><span className="cassette-rewind-rotor"><TapeReel ref={drive.supplyRef} size={100} tapeFill={drive.supplyFill} reduced={drive.reduced} /></span></span>
-    <span className="cassette-reel" aria-hidden="true" style={{ position: 'absolute', left: '62.5%', top: '12.5%', width: '27.778%', aspectRatio: '1' }}><span className="cassette-rewind-rotor"><TapeReel ref={drive.takeupRef} size={100} tapeFill={drive.takeupFill} reduced={drive.reduced} /></span></span>
-    <span aria-hidden="true" style={{ position: 'absolute', top: '73.5%', height: '17%', left: '23.889%', width: '52.222%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, color: '#fff', fontFamily: fontFamilies.display, fontSize: 'clamp(11px, 2.8vw, 14px)', fontWeight: 600, letterSpacing: '.02em' }}><span>{resetting ? '«' : active ? '■' : '▶'}</span>{label}</span>
-    <span aria-hidden="true" className={phase === 'latency' || phase === 'discovering' ? 'cassette-probing' : undefined} style={{ position: 'absolute', left: '48.7%', top: '35.16%', width: '2.6%', aspectRatio: '1', border: '1px solid #7e8da1', borderRadius: '50%', background: phase === 'latency' || phase === 'discovering' || active && currentSpeed > 0 ? '#3c4654' : '#b6c3d3' }} />
-  </button>;
+export const Panel = memo(function Panel({ art }: { art: string }) {
+  // Local, immutable artwork. Keep the same SVG nodes throughout a run.
+  return <div className="front" aria-hidden="true" dangerouslySetInnerHTML={{ __html: art }} />;
+});
+
+type Screen = TestPhase | 'rewind' | 'stopped' | 'finishing';
+const captions: Record<Screen, string> = {
+  idle: 'READY',
+  discovering: 'CONNECT',
+  latency: 'LATENCY',
+  download: 'DATA FLOW',
+  upload: 'DATA FLOW',
+  complete: 'COMPLETE',
+  error: 'ERROR',
+  rewind: 'REWIND',
+  stopped: 'STOPPED',
+  finishing: 'SAVING',
+};
+function Face({ screen, instant }: { screen: Screen; instant: boolean }) {
+  const [old, setOld] = useState(screen),
+    [current, setCurrent] = useState(screen);
+  if (screen !== current) {
+    setOld(current);
+    setCurrent(screen);
+  }
+  function mark(state: Screen, leave: boolean) {
+    const reverse = state === 'upload' || state === 'rewind';
+    return (
+      <g key={state} className={leave ? 'decay' : 'strike'}>
+        <text
+          x="78"
+          y="30"
+          fill="#ebf4ea"
+          fontSize="13"
+          letterSpacing="1.3"
+          textAnchor="middle"
+          fontFamily="monospace"
+        >
+          {captions[state]}
+        </text>
+        <g transform={reverse ? 'translate(156 0) scale(-1 1)' : undefined} fill="currentColor">
+          {reverse || state === 'download' ? (
+            [0, 1, 2].map((i) => (
+              <path
+                key={i}
+                className={'arrow a' + i}
+                transform={'translate(' + (44 + 34 * i) + ' 75)'}
+                d="M-10 -20L10 0L-10 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="8.4"
+                strokeLinejoin="bevel"
+              />
+            ))
+          ) : state === 'latency' ? (
+            <>
+              <path
+                id={leave ? undefined : 'pulse'}
+                d="M19 75H56L65 68L71 86L78 52L84 91L93 75H137"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <circle className="echo" r="5" cx="19" cy="75" />
+            </>
+          ) : state === 'complete' ? (
+            <path d="M53 73l17 17 34-36" fill="none" stroke="currentColor" strokeWidth="8" />
+          ) : state === 'idle' ? (
+            <path d="M63 51L103 75 63 99Z" />
+          ) : state === 'discovering' || state === 'finishing' ? (
+            [0, 1, 2].map((i) => (
+              <circle
+                key={i}
+                className="search"
+                cx={50 + i * 28}
+                cy="75"
+                r="6"
+                style={{ animationDelay: i * 130 + 'ms' }}
+              />
+            ))
+          ) : (
+            <rect x="60" y="57" width="36" height="36" fill="#ff915c" />
+          )}
+        </g>
+      </g>
+    );
+  }
+  return (
+    <svg className="crt" viewBox="0 0 156 165" aria-hidden="true">
+      {!instant && old !== current && mark(old, true)}
+      {mark(screen, false)}
+      {!instant && old !== current && (
+        <path key={'line' + screen} className="handoff" d="M24 75H132" stroke="currentColor" strokeWidth="2" />
+      )}
+    </svg>
+  );
+}
+function Clock({ elapsed, ticking }: { elapsed: number; ticking: boolean }) {
+  const [at, set] = useState(elapsed);
+  useLayoutEffect(() => {
+    set(elapsed);
+    if (!ticking) return;
+    const start = performance.now();
+    const id = setInterval(() => set(elapsed + performance.now() - start), 250);
+    return () => clearInterval(id);
+  }, [elapsed, ticking]);
+  return (
+    <span className="clock">
+      <small>Time</small>
+      <b>{timer(ticking ? at : elapsed)}</b>
+    </span>
+  );
+}
+type Props = {
+  phase: TestPhase;
+  progress: Live;
+  status?: string;
+  elapsed?: number;
+  unit: SpeedUnit;
+  rewind: boolean;
+  stopped: boolean;
+  stopping: boolean;
+};
+export default function TapeMechanism({
+  phase,
+  progress: p,
+  status,
+  elapsed,
+  unit,
+  rewind,
+  stopped,
+  stopping,
+}: Props) {
+  const { dark, steady, seed, position } = useAppearance();
+  const ref = useRef<HTMLDivElement>(null);
+  const screen: Screen = rewind
+    ? 'rewind'
+    : stopped || stopping
+      ? 'stopped'
+      : phase === 'complete' && !status
+        ? 'finishing'
+        : phase;
+  const { key, value, progress, title, source } = currentStep(p);
+  const channel = screen === 'latency' ? 0 : screen === 'download' ? 1 : screen === 'upload' ? 2 : -1;
+  const info =
+    screen === 'idle'
+      ? 'Ready to test'
+      : screen === 'rewind'
+        ? 'Rewinding'
+        : stopping
+          ? 'Stopping…'
+          : (status ??
+            (screen === 'error'
+              ? 'Test failed'
+              : screen === 'latency'
+                ? 'Measuring ping'
+                : screen === 'discovering'
+                  ? 'Connecting'
+                  : screen === 'finishing'
+                    ? 'Finishing…'
+                    : title));
+  const live = channel === 0 ? timing(p.ping) : channel > 0 ? rate(value, unit) : null;
+  const detail = channel > 0 || (screen === 'discovering' && p.step) ? source : '';
+  const signal = useRef<Signal>({
+    channel,
+    key,
+    value,
+    progress,
+    rewind,
+    ready: phase === 'idle',
+    received: 0,
+  });
+  useLayoutEffect(() => {
+    signal.current = {
+      channel,
+      key,
+      value,
+      progress,
+      rewind,
+      ready: phase === 'idle',
+      received: performance.now(),
+    };
+  }, [p, channel, phase, rewind, key, value, progress]);
+  useLayoutEffect(
+    () => drive(ref.current!, signal, position, seed, steady),
+    [dark, steady, position, seed, rewind, steady ? p : null, steady ? channel : null, steady ? phase : null],
+  );
+  return (
+    <div ref={ref} className={'deck ' + screen}>
+      <Panel art={dark ? graphite : silver} />
+      <Face screen={screen} instant={steady} />
+      <div className="strip">
+        <span className="stage" role="status">
+          {info}
+          {detail && <small title={detail}>{detail}</small>}
+        </span>
+        {live && (
+          <span className="live" key={key}>
+            {live.text === 'Unavailable' ? (
+              <small>Waiting for data</small>
+            ) : (
+              <>
+                <b style={{ fontSize: live.text.length > 7 ? '2.4cqw' : undefined }}>{live.text}</b>
+                {live.unit}
+              </>
+            )}
+          </span>
+        )}
+        <Clock
+          elapsed={elapsed ?? p.runData?.elapsedMs ?? 0}
+          ticking={channel >= 0 || screen === 'discovering'}
+        />
+      </div>
+    </div>
+  );
 }
