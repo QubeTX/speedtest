@@ -54,6 +54,20 @@ try {
         );
       await fits();
       await page.screenshot({ path: `${out}/web-${name}-idle.png`, fullPage: true });
+      const sharing = page.getByRole('switch', { name: 'Include M-Lab' });
+      const dialog = page.getByRole('dialog');
+      const optedIn = () =>
+        page.evaluate(() => JSON.parse(localStorage.getItem('qubetx-speedtest-settings')).dataPolicyAccepted);
+      await sharing.click();
+      await dialog.getByText(/publishes your IP address and test results/).waitFor();
+      assert.equal(await optedIn(), false);
+      await page.keyboard.press('Escape');
+      assert.equal(await sharing.getAttribute('aria-checked'), 'false');
+      await sharing.click();
+      await dialog.getByRole('button', { name: 'Agree and enable M-Lab' }).click();
+      assert.equal(await sharing.getAttribute('aria-checked'), 'true');
+      await sharing.click();
+      assert.equal(await optedIn(), false);
       await page.getByRole('button', { name: 'start speed test', exact: true }).click();
       await page.waitForSelector('.deck.download', { timeout: 45000 });
       await page.waitForTimeout(1700);
@@ -62,7 +76,9 @@ try {
       const start = await rotations();
       await page.waitForTimeout(420);
       assert.notEqual(await rotations(), start);
-      await page.getByRole('button', { name: 'new test speed test', exact: true }).waitFor({ timeout: 95000 });
+      await page
+        .getByRole('button', { name: 'new test speed test', exact: true })
+        .waitFor({ timeout: 95000 });
       await page.screenshot({ path: `${out}/web-${name}-results.png`, fullPage: true });
       await page.getByRole('button', { name: 'Advanced', exact: true }).click();
       await page.getByRole('heading', { name: 'Advanced', exact: true }).waitFor();
@@ -75,10 +91,26 @@ try {
       await page.keyboard.press('Escape');
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), 'Advanced');
-      await page.getByRole('button', { name: /^ping,.*Show metric explanation/ }).click();
-      await page.getByRole('dialog').waitFor();
-      await page.keyboard.press('Escape');
-      assert.equal(await page.getByRole('dialog').isVisible(), false);
+      for (const [metric, reference] of Object.entries({
+        download: '269 Mbps',
+        upload: '81 Mbps',
+        ping: '37 ms',
+        jitter: '13 ms',
+      })) {
+        const button = page.getByRole('button', {
+          name: new RegExp('^' + metric + ',.*Show metric explanation'),
+        });
+        const reading = (await button.getAttribute('aria-label')).split(', ')[1].split('. Show')[0];
+        await button.click();
+        await dialog.getByRole('link', { name: 'Cloudflare Radar' }).waitFor();
+        const rows = await dialog.locator('.comparison-row strong').allTextContents();
+        const missing = reading === 'Unavailable';
+        assert.deepEqual(rows, missing ? [reference] : [reading, reference]);
+        assert.equal(await dialog.locator('.comparison-summary').isVisible(), !missing);
+        assert.ok(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+        await page.keyboard.press('Escape');
+        assert.equal(await dialog.isVisible(), false);
+      }
       await page.getByRole('button', { name: 'new test speed test', exact: true }).click();
       await page.getByRole('button', { name: 'start speed test', exact: true }).click();
       await page.getByRole('button', { name: 'stop speed test', exact: true }).click();

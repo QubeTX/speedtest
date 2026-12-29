@@ -5,6 +5,8 @@ import {
   formatValue,
   intervals,
   numberText,
+  passReading,
+  repeatNote,
   stopLabels,
   timer,
   type RecordView,
@@ -119,7 +121,12 @@ function Chart({ trace, unit }: { trace: PassTrace; unit: SpeedUnit }) {
 function DirectionView({ run, direction, unit }: { run: RecordView; direction: Direction; unit: SpeedUnit }) {
   const m = run[direction],
     traces = run.traces.filter((t) => t.direction === direction);
-  const [provider, select] = useState(m.contributors?.[0]?.provider ?? traces[0]?.provider);
+  const [provider, select] = useState(
+    m.fastest?.provider ??
+      traces.find((t) => t.purpose === 'confirm')?.provider ??
+      m.contributors?.[0]?.provider ??
+      traces[0]?.provider,
+  );
   const selected = m.contributors?.find((c) => c.provider === provider);
   const passes = traces.filter((t) => t.provider === provider);
   const [pass, choose] = useState(0),
@@ -142,8 +149,14 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           <span>Fastest repeatable</span>
           <strong>{m.ceilingMbps === null ? 'Unconfirmed' : rate(m.ceilingMbps)}</strong>
           <small>
-            {m.tied && m.tied.length > 1 ? m.tied.map(source).join(' · ') : m.fastest?.network}{' '}
-            {m.fastest?.runs.map(rate).join(' / ')}
+            {m.ceilingMbps === null ? (
+              repeatNote(run, direction)
+            ) : (
+              <>
+                {m.tied && m.tied.length > 1 ? m.tied.map(source).join(' · ') : m.fastest?.network}{' '}
+                {m.fastest?.runs.map(rate).join(' / ')}
+              </>
+            )}
           </small>
         </div>
       </div>
@@ -174,7 +187,11 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
                     </button>
                   </td>
                   <td>
-                    {c ? rate(c.mbps) : run.primaryProviders[direction].includes(id) ? 'Included' : 'Excluded'}
+                    {c
+                      ? rate(c.mbps)
+                      : run.primaryProviders[direction].includes(id)
+                        ? 'Included'
+                        : 'Excluded'}
                   </td>
                   <td>{c ? numberText(c.weight * 100) + '%' : '—'}</td>
                   <td>{c?.passes.map(rate).join(' / ') || '—'}</td>
@@ -186,12 +203,20 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
       )}
       {provider && (
         <div className="sq-passes" role="group" aria-label={source(provider) + ' passes'}>
-          {passes.map((t, i) => (
-            <button aria-pressed={i === pass} key={i} onClick={() => choose(i)}>
-              Pass {t.pass ?? i + 1} ·{' '}
-              {t.purpose === 'confirm' ? 'Confirmation' : t.purpose === 'diagnostic' ? 'Diagnostic' : 'Base'}
-            </button>
-          ))}
+          {passes.map((t, i) => {
+            const reading = passReading(t);
+            return (
+              <button aria-pressed={i === pass} key={i} onClick={() => choose(i)}>
+                Pass {t.pass ?? i + 1} ·{' '}
+                {t.purpose === 'confirm'
+                  ? 'Confirmation'
+                  : t.purpose === 'diagnostic'
+                    ? 'Diagnostic'
+                    : 'Base'}
+                {reading && <b>{rate(reading.mbps)}</b>}
+              </button>
+            );
+          })}
         </div>
       )}
       {trace && (

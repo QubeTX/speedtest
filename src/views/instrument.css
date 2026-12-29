@@ -123,29 +123,41 @@ main {
   font-size: 13px;
   line-height: 1.3;
 }
-.limit {
-  gap: 8px;
+.test-options {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  column-gap: 10px;
+  padding: 6px 3px 0;
   font-size: 14px;
   font-weight: 500;
-  min-height: 45px;
-  border-bottom: 1px solid var(--rule);
 }
-.limit span {
-  margin-left: auto;
-  font-size: 23px;
-}
-.limit svg {
-  width: 17px;
-}
-.opt {
+.test-options .toggle,
+.limit {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 47px;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--muted);
 }
-.opt strong {
-  font-size: 16px;
-  font-weight: 600;
+.test-options .toggle:hover,
+.limit:hover,
+.test-options .toggle[aria-checked='true'] {
+  color: var(--accent);
+}
+.limit span {
+  font-size: 21px;
+  line-height: 1;
+}
+.test-options + .transport-key {
+  margin-top: 8px;
+}
+.consent {
+  flex-basis: 100%;
+  margin-bottom: 8px;
+  font-weight: 400;
 }
 .consent,
 .tracking small,
@@ -165,6 +177,7 @@ main {
   accent-color: var(--accent);
   margin: 22px 0 10px;
 }
+.confirm-sharing,
 .transport-key,
 .advanced-key {
   display: flex;
@@ -185,6 +198,7 @@ main {
     0 5px 14px #1217220f;
 }
 /* Keep text and lens highlights at their calibrated colors on hover. */
+.confirm-sharing:hover,
 .transport-key:hover {
   background: color-mix(in srgb, var(--switch) 92%, #fdfbf5);
 }
@@ -637,6 +651,52 @@ dialog.advanced {
 .dialog-body p + p {
   margin-top: 8px;
 }
+.test-options dialog {
+  font-size: 16px;
+  font-weight: 400;
+}
+.comparison-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 6px;
+  margin-block: 16px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.comparison-row strong {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.comparison-row div {
+  grid-column: 1/-1;
+  height: 6px;
+  border-radius: 4px;
+  background: var(--track);
+}
+.comparison-row i {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  background: var(--soft);
+}
+.comparison-row:first-of-type i {
+  background: var(--accent);
+}
+.comparison-summary {
+  color: var(--ink);
+  font-weight: 600;
+}
+.metric-help small {
+  border-top: 1px solid var(--rule);
+  display: block;
+  margin-top: 16px;
+  padding-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .report-top > span,
 .advanced small {
   font-size: 13px;
@@ -700,6 +760,11 @@ dialog.advanced {
 .export {
   justify-content: flex-start;
   margin: 16px 0;
+}
+.sq-passes button b {
+  display: block;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 .sq-passes button[aria-pressed='true'],
 .export button:first-child {
@@ -783,17 +848,6 @@ dialog.advanced {
     margin: 0;
     min-height: 65px;
   }
-  .limit {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  .opt {
-    grid-row: 2;
-    grid-column: 2;
-  }
-  .consent {
-    grid-column: 1/-1;
-  }
   .tracking,
   .finished {
     grid-column: 1/-1;
@@ -862,17 +916,8 @@ dialog.advanced {
     font-size: 17px;
     min-height: 60px;
   }
-  .opt strong,
-  .limit,
   .legend {
     font-size: 14px;
-  }
-  .limit {
-    border: 0;
-    gap: 6px;
-  }
-  .limit span {
-    margin-left: 2px;
   }
   .glass {
     height: 65px;
@@ -941,8 +986,7 @@ dialog.advanced {
   .brand svg {
     width: 21px;
   }
-  .opt strong,
-  .limit {
+  .test-options {
     font-size: 13px;
   }
   .profiles small {
@@ -974,9 +1018,6 @@ dialog.advanced {
     font-size: 12px;
   }
   .brand svg {
-    display: none;
-  }
-  .limit svg {
     display: none;
   }
   .clock {
@@ -1221,24 +1262,9 @@ dialog.advanced {
   .tracking small {
     font-size: 12px;
   }
-  .limit,
-  .opt {
-    grid-row: 2;
-    min-height: 42px;
-  }
-  .limit,
-  .opt strong {
+  .test-options {
     font-size: clamp(12px, 1.65vw, 15px);
-  }
-  .limit {
-    gap: 4px;
-    border: 0;
-  }
-  .limit span {
-    margin-left: 0;
-  }
-  .opt {
-    gap: 6px;
+    padding-top: 0;
   }
   .actions .transport-key,
   .actions:has(.tracking, .finished) .transport-key,
@@ -1323,7 +1349,6 @@ dialog.advanced {
   }
 }
 @media (max-width: 700px) and (orientation: landscape) {
-  .limit svg,
   .clock {
     display: none;
   }
