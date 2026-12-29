@@ -92,7 +92,7 @@ const Digits = memo(function Digits({ text, places }: { text: string; places: nu
       <circle cx={places * 34 + 1} cy="50.5" r="2.8" opacity={fraction ? 1 : 0.047} />
       <g transform={`translate(${places * 34 + 8} ${27 * (1 - right)}) scale(${right})`}>
         {/* Reduce only the lit segments so the unlit glass stays uniform. */}
-        {cells(fraction.padEnd(2), 0.6)}
+        {cells(fraction.padEnd(2), 0.5)}
       </g>
     </svg>
   );
