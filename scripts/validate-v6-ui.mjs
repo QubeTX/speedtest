@@ -61,10 +61,50 @@ async function exercise(name, profile) {
     );
     await page.goto(base);
     const tap = (label) => page.getByRole('button', { name: label, exact: true }).click();
+    const rotate = async (state) => {
+      for (const [width, height] of [
+        [812, 375],
+        [568, 320],
+        [390, 844],
+        [844, 390],
+        [1920, 1080],
+        [1080, 1920],
+        [375, 812],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.evaluate(
+          () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+        );
+        const check = await page.evaluate(() => {
+          const dialog = document.querySelector('dialog[open]');
+          const key = document.querySelector(dialog ? '.dialog-bar button' : '.transport-key');
+          const rect = key.getBoundingClientRect();
+          const visible =
+            rect.top >= 0 && rect.bottom <= innerHeight + 1 && rect.left >= 0 && rect.right <= innerWidth + 1;
+          const fits =
+            document.documentElement.scrollWidth <= innerWidth + 1 &&
+            (!dialog || dialog.scrollWidth <= dialog.clientWidth + 1);
+          const readings = document.querySelector('.readings').getBoundingClientRect();
+          return { visible, fits, meters: readings.bottom <= innerHeight + 1 };
+        });
+        if (process.env.SQX_SCREENSHOTS)
+          await page.screenshot({
+            path: out + '/' + name + '-' + profile + '-' + state + '-' + width + '.png',
+          });
+        assert.ok(check.fits && check.visible, JSON.stringify({ name, state, width, height, check }));
+        if (state === 'results' || state === 'idle')
+          assert.ok(check.meters, JSON.stringify({ name, state, width, height, check }));
+      }
+    };
     await page.getByText('40–60 sec', { exact: true }).first().waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await rotate('idle');
     if (profile === 'full') await page.locator('.profiles label').filter({ hasText: 'Deep' }).click();
     await tap('start speed test');
+    await page.locator('.deck.download').waitFor();
+    await rotate('running');
     await page.getByRole('button', { name: 'Advanced', exact: true }).waitFor({ timeout: 185000 });
+    await rotate('results');
     const metrics = await page
       .getByRole('group', { name: 'Composite results' })
       .getByRole('button')
@@ -94,6 +134,7 @@ async function exercise(name, profile) {
     await dialog.getByRole('button', { name: /Pass 1 · Base/ }).click();
     const scrubber = dialog.getByLabel('Inspect recorded throughput sample');
     await scrubber.press('ArrowRight');
+    await rotate('advanced');
     assert.equal(await scrubber.inputValue(), '1');
     assert.equal(await dialog.locator('.sources tbody tr').count(), 2);
     await dialog.getByRole('button', { name: 'Latency', exact: true }).click();

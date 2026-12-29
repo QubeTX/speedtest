@@ -36,6 +36,8 @@ button:disabled {
 }
 #root {
   min-height: 100svh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   display: flex;
   flex-direction: column;
 }
@@ -426,7 +428,8 @@ main {
 .glass,
 .chart {
   background:
-    linear-gradient(163deg, #fdfbf50b 0 36%, transparent 36.2%), linear-gradient(#0d1315, #192022 64%, #101517);
+    linear-gradient(163deg, #fdfbf50b 0 36%, transparent 36.2%),
+    linear-gradient(#0d1315, #192022 64%, #101517);
   box-shadow:
     inset 0 3px 8px #0008,
     0 1px 0 #fdfbf522,
@@ -584,6 +587,7 @@ dialog {
   border-radius: 20px;
   box-shadow: 0 25px 90px #0005;
   max-height: 90svh;
+  max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 24px);
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
 }
@@ -756,7 +760,7 @@ dialog.advanced {
     font-size: 27px;
   }
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
   .console {
     grid-template-columns: minmax(0, 1fr);
     gap: 25px;
@@ -1083,7 +1087,7 @@ dialog.advanced {
 }
 
 /* Keep Stop in place when a new pass clears the interval history. */
-@media (min-width: 861px) {
+@media (min-width: 861px) and (aspect-ratio > 4/5) {
   .actions:has(.tracking) {
     display: flex;
     flex-direction: column;
@@ -1123,4 +1127,271 @@ dialog.advanced {
   border: 2px solid #172325;
   border-radius: 50%;
   background: var(--phosphor);
+}
+
+/* A rotated monitor has room for a full-width transport and two banks of meters. */
+@media (min-width: 861px) and (max-aspect-ratio: 4/5) {
+  .test-page {
+    align-self: start;
+    padding-block: clamp(42px, 42svh - 580px, 510px) 60px;
+  }
+  .console {
+    gap: 36px;
+  }
+  .actions {
+    row-gap: 6px;
+  }
+  .actions:has(.tracking, .finished) {
+    grid-template-columns: minmax(0, 1fr) 36%;
+    align-items: start;
+  }
+  .actions:has(.tracking, .finished) .transport-key {
+    grid-column: 2;
+    min-height: 60px;
+  }
+  .tracking,
+  .finished {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: 0;
+  }
+  .readings {
+    gap: 26px 32px;
+    margin-top: 34px;
+    padding-top: 32px;
+  }
+  .glass {
+    height: 106px;
+  }
+  .digits {
+    height: 58px;
+  }
+}
+
+/* Keep the transport and the primary action together on a short viewport. */
+@media (min-width: 540px) and (max-width: 860px) and (orientation: landscape),
+  (min-width: 861px) and (max-height: 620px) {
+  header,
+  main,
+  .study {
+    width: min(100% - 36px, 1010px);
+  }
+  header {
+    height: clamp(46px, 12svh, 62px);
+  }
+  .brand {
+    font-size: 20px;
+  }
+  .test-page,
+  .test-page:has(.tracking) {
+    padding-block: clamp(8px, 2svh, 16px) 18px;
+    align-self: center;
+  }
+  .console {
+    grid-template-columns: minmax(0, clamp(min(270px, 46%), 142svh - 170px, 55%)) minmax(244px, 1fr);
+    gap: clamp(16px, 3vw, 36px);
+  }
+  .actions,
+  .actions:has(.tracking) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 7px;
+    align-self: center;
+  }
+  .actions h1 {
+    position: absolute;
+    width: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .profiles,
+  .actions > p,
+  .tracking,
+  .finished,
+  .actions .transport-key {
+    grid-column: 1/-1;
+    grid-row: auto;
+  }
+  .profiles span {
+    padding: 5px;
+    font-size: 16px;
+  }
+  .profiles small,
+  .consent,
+  .tracking small {
+    font-size: 12px;
+  }
+  .limit,
+  .opt {
+    grid-row: 2;
+    min-height: 42px;
+  }
+  .limit,
+  .opt strong {
+    font-size: clamp(12px, 1.65vw, 15px);
+  }
+  .limit {
+    gap: 4px;
+    border: 0;
+  }
+  .limit span {
+    margin-left: 0;
+  }
+  .opt {
+    gap: 6px;
+  }
+  .actions .transport-key,
+  .actions:has(.tracking, .finished) .transport-key,
+  .advanced-key {
+    margin-top: 10px;
+    min-height: 44px;
+    font-size: 16px;
+  }
+  .finished,
+  .tracking {
+    margin: 0;
+    font-size: 14px;
+  }
+  .tracking {
+    min-height: 150px;
+  }
+  .mobile-stage {
+    display: block;
+    font-size: 16px;
+  }
+  .history {
+    height: 30px;
+    margin-top: 5px;
+  }
+  .tracking .history + progress {
+    margin: 5px 0;
+  }
+  .clock small {
+    display: none;
+  }
+  .readings {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: clamp(10px, 3svh, 22px);
+    padding: 0;
+    border: 0;
+  }
+  .legend {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .glass {
+    height: clamp(48px, 13svh, 72px);
+    padding: 5px;
+    gap: 5px;
+  }
+  .digits {
+    height: clamp(26px, 7.6svh, 40px);
+  }
+  .glass small {
+    font-size: 12px;
+  }
+  .dialog-bar {
+    padding-block: 5px;
+  }
+  .dialog-body {
+    padding-block: 12px;
+  }
+  h1 {
+    font-size: 30px;
+    margin: 16px 0 0;
+  }
+  .feature,
+  #method .feature {
+    grid-template-columns: minmax(300px, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    padding-block: 14px 20px;
+  }
+  .feature .choices button {
+    font-size: 12px;
+    min-width: 0;
+    padding-inline: 6px;
+  }
+  .rowLabel {
+    gap: 8px;
+  }
+  .conditions strong {
+    font-size: 15px;
+  }
+  .setting {
+    padding-block: 12px;
+  }
+}
+@media (max-width: 700px) and (orientation: landscape) {
+  .limit svg,
+  .clock {
+    display: none;
+  }
+  .stage {
+    font-size: 3.2cqw;
+  }
+  .stage small {
+    font-size: 2.8cqw;
+  }
+}
+@media (min-width: 540px) and (max-height: 345px) {
+  .test-page,
+  .test-page:has(.tracking) {
+    padding-top: 5px;
+  }
+  .profiles span {
+    padding-block: 3px;
+  }
+  .actions .transport-key,
+  .actions:has(.tracking, .finished) .transport-key {
+    margin-top: 5px;
+  }
+  .tracking {
+    min-height: 139px;
+    line-height: 1.32;
+  }
+  .readings {
+    margin-top: 8px;
+  }
+  .glass {
+    height: 42px;
+  }
+}
+@media (max-width: 539px) and (max-height: 720px) {
+  header {
+    height: 50px;
+  }
+  .test-page {
+    padding-block: 12px;
+  }
+  .console {
+    gap: 14px;
+  }
+  .readings {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+}
+@media (max-width: 539px) and (max-height: 620px) {
+  .profiles span {
+    padding-block: 4px;
+  }
+  .actions .transport-key {
+    min-height: 48px;
+  }
+  .readings {
+    padding-top: 0;
+    border: none;
+    gap: 9px 12px;
+  }
+  .glass {
+    height: 48px;
+    padding: 5px;
+  }
+  .digits {
+    height: 28px;
+  }
+  .legend {
+    margin-bottom: 3px;
+  }
 }
