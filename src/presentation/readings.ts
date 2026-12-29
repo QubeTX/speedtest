@@ -98,9 +98,11 @@ export function readResult(result: SpeedTestResult | null) {
     !limited;
   const partial = record.stopReason !== 'complete' || missing.length > 0;
   const variable = (['download', 'upload'] as const).filter((d) => result.v6?.[d].variable);
+  const provisional = variable.filter((d) => record[d].qualification === 'provisional');
+  const affected = provisional.length ? provisional : variable;
   const passConflict = variable.some((d) => result.v6?.[d].contributors.some((c) => c.inconsistent));
   const readings =
-    variable.length === 2 ? 'Download and upload' : variable[0] === 'download' ? 'Download' : 'Upload';
+    affected.length === 2 ? 'Download and upload' : affected[0] === 'download' ? 'Download' : 'Upload';
   function explain(run: RecordView) {
     if (!partial) return '';
     if (failed) {
@@ -129,11 +131,15 @@ export function readResult(result: SpeedTestResult | null) {
         ? 'Limited results'
         : stopLabels[record.stopReason],
     partial,
-    variation: variable.length
-      ? passConflict
-        ? readings + ' varied by over 20%. See Advanced.'
-        : 'Speeds differed by over 20% across networks.'
-      : '',
+    variation: provisional.length
+      ? readings +
+        (provisional.length === 1 ? ' is' : ' are') +
+        ' provisional. See Advanced for unverified rates.'
+      : variable.length
+        ? passConflict
+          ? readings + ' varied by over 20%. See Advanced.'
+          : 'Speeds differed by over 20% across networks.'
+        : '',
   };
 }
 export function numberText(value: number) {

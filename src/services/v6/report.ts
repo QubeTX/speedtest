@@ -3,21 +3,28 @@ import { diagnosticJson } from '../result-v5-text';
 import { reportNumber } from '../report-number';
 import currentContract from './contract.json';
 import currentGuide from './guide.json';
-import previousContract from './archive/contract-6.0.json';
-import previousGuide from './archive/guide-6.0.json';
+import contract60 from './archive/contract-6.0.json';
+import guide60 from './archive/guide-6.0.json';
+import contract61 from './archive/contract-6.1.json';
+import guide61 from './archive/guide-6.1.json';
 
 export const rate = (v: number | null) => (v === null ? 'Unavailable' : reportNumber(v, 2) + ' Mbps');
 export const ms = (v: number | null) => (v === null ? 'Unavailable' : reportNumber(v, 2) + ' ms');
 export function formatV6Result(result: SpeedTestResult) {
   const r = result.v6!;
-  const previous = result.methodologyVersion === previousContract.version;
-  const contract = previous ? previousContract : currentContract;
-  const guide = previous ? previousGuide : currentGuide;
+  const [contract, guide] =
+    result.methodologyVersion === '6.0'
+      ? [contract60, guide60]
+      : result.methodologyVersion === '6.1'
+        ? [contract61, guide61]
+        : [currentContract, currentGuide];
+  const headline = (metric: typeof r.download) =>
+    rate(metric.sustainedMbps) + (metric.qualification === 'provisional' ? ' (provisional)' : '');
   const lines = [
     'SpeedQX · method ' + contract.version + ' · ' + (result.providerSet === 'fast' ? 'Quick' : 'Deep'),
     'Outcome ' + r.stopReason,
-    'Download ' + rate(r.download.sustainedMbps),
-    'Upload ' + rate(r.upload.sustainedMbps),
+    'Download ' + headline(r.download),
+    'Upload ' + headline(r.upload),
     'Ping ' + ms(r.latency.ping),
     'Jitter ' + ms(r.latency.jitter),
     '',

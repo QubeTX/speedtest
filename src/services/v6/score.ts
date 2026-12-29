@@ -1,5 +1,6 @@
 // Copyright (c) 2026 QubeTX - ES Development LLC. All rights reserved.
 import contract from './contract.json';
+import type { TestProfile } from '../../types/speedtest';
 import {
   median,
   latencyStatistics,
@@ -184,7 +185,7 @@ function recheckMedian(passes: Map<number, ScoredPass>) {
   return { mbps: median(rates), rates };
 }
 
-export function scoreDirection(traces: Trace[], direction: Direction) {
+export function scoreDirection(traces: Trace[], direction: Direction, profile: TestProfile = 'fast') {
   const groups = new Map<
     string,
     {
@@ -231,11 +232,24 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
     groups.set(key, group);
   }
   const networks = [...groups.entries()].filter(([, g]) => g.ms > 0).sort(([a], [b]) => a.localeCompare(b));
+  const quick = profile === 'fast';
+  const observations: number[] = [];
   const contributors = networks.map(([network, g]) => {
     const routes = [...g.routes.values()];
-    const correction = routes.length === 1 ? recheckMedian(routes[0]) : null;
+    const correction = quick && routes.length === 1 ? recheckMedian(routes[0]) : null;
     const inconsistent = routes.some((passes) => varied([...passes.values()].map((p) => p.mbps)));
     if (inconsistent) warnings.add(network + ' passes differed by over 20%');
+    // Verification concerns this network's own vote. Another network's
+    // repeatable speed (or a different machine) cannot validate it.
+    const verified =
+      quick &&
+      (correction !== null ||
+        routes.some((passes) => {
+          const completed = [...passes.values()].filter((p) => p.complete);
+          const base = completed.find((p) => p.purpose === 'base');
+          return base && completed.some((p) => p.purpose === 'confirm' && !varied([p.mbps, base.mbps]));
+        }));
+    if (quick) for (const route of routes) for (const pass of route.values()) observations.push(pass.mbps);
     return {
       network,
       provider: g.provider,
@@ -244,10 +258,15 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
       passes: g.base,
       variation: spread(g.base),
       inconsistent,
+      verified: quick ? verified : undefined,
       medianOf: correction?.rates,
     };
   });
   const rates = contributors.map((c) => c.mbps);
+  const variable = varied(rates) || varied(observations) || contributors.some((c) => c.inconsistent);
+  const unresolved = quick && variable ? contributors.filter((c) => !c.verified) : [];
+  for (const c of unresolved)
+    warnings.add(c.network + ' rate is provisional. No complete same-route recheck verified it within 20%.');
   const high = networks
     .flatMap(([network, g]) =>
       [...g.routes].flatMap(([route, passes]) => {
@@ -262,16 +281,22 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
   if (!networks.length) warnings.add('No qualifying transfer');
   if (networks.length === 1) warnings.add('One network measured');
   if (varied(rates)) warnings.add('Network speeds differed by over 20%');
+  else if (variable && !contributors.some((c) => c.inconsistent))
+    warnings.add('Individual pass speeds differed by over 20%');
   if (fastest && sustainedMbps !== null && fastest.mbps < sustainedMbps)
     warnings.add('Only a lower rate repeated consistently');
   return {
     sustainedMbps,
-    variable: varied(rates) || contributors.some((c) => c.inconsistent),
+    variable,
     ceilingMbps: fastest?.mbps ?? null,
     fastest,
     contributors,
     tied: high.filter((h) => h.mbps === fastest?.mbps).map((h) => h.provider),
-    qualification: networks.length ? ('measured' as const) : ('unavailable' as const),
+    qualification: !networks.length
+      ? ('unavailable' as const)
+      : unresolved.length
+        ? ('provisional' as const)
+        : ('measured' as const),
     measuredMs: networks.reduce((n, [, g]) => n + g.ms, 0),
     measuredBytes: networks.reduce((n, [, g]) => n + g.bytes, 0),
     samples: networks.reduce((n, [, g]) => n + g.count, 0),
