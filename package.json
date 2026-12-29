@@ -9,7 +9,13 @@
     "preview": "vite preview",
     "test": "vitest run",
     "gen:golden": "vite-node scripts/generate-golden-vectors.ts",
-    "postinstall": "node scripts/copy-ndt7-workers.js"
+    "postinstall": "node scripts/copy-ndt7-workers.js",
+    "benchmark:blood": "node scripts/blood-benchmark/benchmark.mjs",
+    "test:blood": "node scripts/blood-check/check.mjs",
+    "test:field": "node --test scripts/compare-v6-field.test.mjs",
+    "validate:math": "vite-node scripts/compare-v6-math.ts",
+    "validate:transport": "node scripts/validate-v6-transport.mjs",
+    "validate:ui": "npm run build && node scripts/validate-v6-ui.mjs"
   },
   "dependencies": {
     "@chenglou/pretext": "^0.0.8",

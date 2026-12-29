@@ -1,0 +1,61 @@
+{
+  "schema": 2,
+  "stamp": "2026-12-29T07-04-17-335Z",
+  "baseline": "v0.0.26",
+  "candidate": "v0.0.26",
+  "selection": "latest",
+  "platform": "macos",
+  "arch": "arm64",
+  "release": "27.3.0",
+  "cpu": "Apple M6",
+  "node": "v24.24.0",
+  "playwright": "1.63.0",
+  "inputs": {
+    "scripts/blood-benchmark/benchmark.mjs": "90b35052241c8e42bcad6b8a255cfc588093924b8fe01ef467a84fa64a5fdc41",
+    "scripts/blood-benchmark/run.mjs": "a0b27b2b8c6dce1882ab384ddb0f10012f656c3544a2cbeb51319027a9564e88",
+    "scripts/blood-benchmark/worker.mjs": "e15996492abf3d68aac4486560b0556759d53a78299635a38e9c18ab9a66cd84",
+    "scripts/blood-benchmark/bench.blood": "3195b6528e6cf5e83bbe727ab5a81db23220af74b70d63d7398d27cdb32ed004",
+    "scripts/blood-benchmark/package.blood": "ad5e23562816d57941ff8d6a5d74404bec022c7ee8be7ff683e480f531ea4aea",
+    "scripts/blood-benchmark/kernel.ts": "7946058f43625bdd3783e95737ef0e9e647d2f9bb82a89c75a393e1b46504bf7",
+    "package-lock.json": "3b6487dd45df3b372167d6ba867c3304761c708e34f4498ef34912f8e18bed57",
+    "src/services/v6/score.ts": "397c6fd4990db8e4300e69292fce3b9e5ead4640a11e701b7e4ca49213950c75",
+    "src/services/v6/contract.json": "e065cd5fff7f77efb8f8f4a5b122ddf1a1ae5a8df6566d7ee90964278f222348",
+    "src/services/measurement-v5.ts": "13cbcda16f0004e608ef81b6ea2a9647fcd1d145201c4d94ea67b8ce5a68cc04",
+    "evidence/v5/transport-chromium-release-candidate.json.gz": "2d1467048471c1a1170a3a6b07455f69c1211848ecae0dc837df9ee06a9a4178",
+    "evidence/v5/transport-firefox-release-candidate.json.gz": "85eb36a0bf3c70bcc0116ec33c04820dcd41de46d8da6d889906969aafc6413f",
+    "evidence/v5/transport-webkit-release-candidate.json.gz": "ae1386596166e8a3351e47a4a080f6eff141b2e430d5c633be350784a25bcd7c"
+  },
+  "assets": [
+    {
+      "name": "wasi-sdk-35.0-arm64-macos.tar.gz",
+      "digest": "sha256:257b6c4cf1fa06006418c59e7c53a5ccf7d7020a8f18698ddef5550c17db3109",
+      "url": "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-35/wasi-sdk-35.0-arm64-macos.tar.gz"
+    },
+    {
+      "name": "blood-0.0.26-macos-arm64.tar.gz",
+      "digest": "sha256:d057a989731a975d68da322a5cee546b72dff5a0553ae9a7df0bf3cdbe2bf028",
+      "url": "https://github.com/anomalyco/blood/releases/download/v0.0.26/blood-0.0.26-macos-arm64.tar.gz"
+    }
+  ],
+  "builds": [
+    {
+      "tag": "v0.0.26",
+      "reported": "blood 0.0.26 (#26b18274, store vintage #33f2e756)",
+      "flags": [
+        "build",
+        "sqbench.compute",
+        "--offline",
+        "--target",
+        "wasm32-unknown-unknown",
+        "--emit",
+        "cdylib",
+        "--opt",
+        "3"
+      ],
+      "sha256": "dc1073ecc6cb2eb18939bedbfd84eb2c8ab27a37803b84b1d1ab8e9d4e67729f"
+    }
+  ],
+  "status": "passed",
+  "contractTests": "passed",
+  "rawSha256": "52560345714594571f88d689b580c886817c8fc3540f643e071eabd86cfb6cc4"
+}

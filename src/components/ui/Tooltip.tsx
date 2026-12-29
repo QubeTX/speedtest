@@ -217,7 +217,7 @@ export default function Tooltip({ tooltipKey, children, value, variant = 'inline
     width: 'max-content',
     maxWidth: sizes.maxWidth,
     backgroundColor: '#111111',
-    color: '#ffffff',
+    color: '#fdfbf5',
     fontSize: sizes.body,
     fontWeight: 400,
     lineHeight: 1.55,
@@ -280,7 +280,7 @@ export default function Tooltip({ tooltipKey, children, value, variant = 'inline
             onMouseEnter={isMobile ? undefined : cancelTimers}
             onMouseLeave={isMobile ? undefined : startHide}
           >
-            <span style={{ fontWeight: 700, display: 'block', marginBottom: '0.25rem', letterSpacing: '0.05em', fontSize: sizes.title, color: 'rgba(255,255,255,0.75)' }}>
+            <span style={{ fontWeight: 700, display: 'block', marginBottom: '0.25rem', letterSpacing: '0.05em', fontSize: sizes.title, color: 'rgba(253, 251, 245,0.75)' }}>
               {entry.title}
             </span>
             <PretextBlock entryId={`tooltip-body-${bodyVariant}`} style={{ display: 'block' }}>
@@ -292,7 +292,7 @@ export default function Tooltip({ tooltipKey, children, value, variant = 'inline
                   display: 'block',
                   marginTop: '0.35rem',
                   paddingTop: '0.3rem',
-                  borderTop: '1px solid rgba(255,255,255,0.15)',
+                  borderTop: '1px solid rgba(253, 251, 245,0.15)',
                   fontWeight: 600,
                   letterSpacing: '0.03em',
                 }}>

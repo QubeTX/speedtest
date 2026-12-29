@@ -3,7 +3,7 @@ export const colors = {
   bgDevice: '#e9e9e9',
   bgScreen: '#dbdbdb',
   ink: '#111111',
-  paper: '#ffffff',
+  paper: '#fdfbf5',
   error: '#ff3b30',
   errorFaint: 'rgba(255, 59, 48, 0.05)',
 } as const;

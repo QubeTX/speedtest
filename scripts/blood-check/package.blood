@@ -1,0 +1,6 @@
+Package {
+    name: "budget"
+    toolchain: "0.0.26"
+    deps: [Dep { name: "verify", source: .Blood }]
+    caps: [.Stdio]
+}

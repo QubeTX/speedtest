@@ -7,6 +7,7 @@ import { FastcomProvider } from './fastcom-provider';
 import { CacheFlyProvider } from './cachefly-provider';
 import { VultrProvider } from './vultr-provider';
 import { AggregatedProvider } from './aggregated-provider';
+import { V6Provider } from './v6/engine';
 import { V5Provider } from './engine-v5';
 
 /**
@@ -67,7 +68,11 @@ export function resolveProviderPlan(profile: TestProfile, consent: boolean): Res
     .map((e) => ({ key: e.key, make: e.make }));
 }
 
+// Set VITE_SQX_METHOD=5 at build time to restore the frozen v5 browser path.
+export const USE_V6 = (import.meta as ImportMeta & { env?: Record<string,string> }).env?.VITE_SQX_METHOD !== '5';
+
 export interface CreateProviderOptions {
+  consentActive?: () => boolean;
   maxBytes?: number;
   /** v4 test mode for the aggregated (`'both'`) path. Default `'full'`. */
   profile?: TestProfile;
@@ -76,8 +81,8 @@ export interface CreateProviderOptions {
 }
 
 /**
- * Construct the provider for a settings `mode`. `'both'` builds the v4
- * N-provider {@link AggregatedProvider} configured by `profile`/`consent`;
+ * Construct the provider for a settings `mode`. `'both'` builds the versioned
+ * browser engine configured by `profile`/`consent`;
  * every other mode builds that single provider in isolation (settings
  * back-compat + debugging). Back-compatible with the one-argument call site.
  */
@@ -106,6 +111,7 @@ export function createProvider(mode: ProviderMode, opts: CreateProviderOptions =
       return new VultrProvider();
     case 'both':
     default:
+      if (USE_V6) return new V6Provider(opts);
       return new V5Provider({
         maxBytes: opts.maxBytes,
         profile: opts.profile ?? 'fast',

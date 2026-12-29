@@ -1,13 +1,13 @@
 name: Isolated packet impairment comparisons
 on:
   pull_request:
-    paths: ['scripts/*netem*', 'scripts/controlled-reference.mjs', '.github/workflows/netem.yml']
+    paths: ['src/services/v6/**', 'src/services/*-v5.ts', 'src/services/*-v5.json', 'scripts/validate-v6*', 'scripts/*netem*', 'scripts/controlled-reference.mjs', '.github/workflows/netem.yml']
 permissions:
   contents: read
 jobs:
   receiver-ingress-netem:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,4 +42,5 @@ jobs:
           name: isolated-netem-evidence
           path: |
             evidence/v5/netem*
+            evidence/v6/netem*
             netem-*.log

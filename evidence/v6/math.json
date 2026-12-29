@@ -1,0 +1,312 @@
+{
+  "seed": 4127,
+  "blockCount": 512,
+  "compared": 30,
+  "medianAbsolutePct": {
+    "equal": 0.8702961137894483,
+    "median": 13.749261137485957,
+    "legacyConsensus": 1.9848120774853601,
+    "legacyCapacity": 19.42712525177525,
+    "regularized": 1.5841503890768767
+  },
+  "cases": [
+    {
+      "name": "chromium-stable",
+      "target": 14.722139131680072,
+      "reference": [
+        19.99286291084597,
+        5.0205002687675595,
+        19.15305421542668
+      ],
+      "rates": [
+        20.20652258159249,
+        5.0205002687675595,
+        19.774255505198195
+      ],
+      "methods": {
+        "equal": 15.000426118519414,
+        "median": 19.774255505198195,
+        "legacyConsensus": 14.977151500578502,
+        "legacyCapacity": 20.008966758845677,
+        "regularized": 14.988788809548959
+      },
+      "weights": [
+        0.33374888325322494,
+        0.3341342777254596,
+        0.3321168390213154
+      ],
+      "absPct": {
+        "equal": 1.8902618997840195,
+        "median": 34.31645583790636,
+        "legacyConsensus": 1.732169263022914,
+        "legacyCapacity": 35.910729954922516,
+        "regularized": 1.8112155814034727
+      }
+    },
+    {
+      "name": "chromium-variable",
+      "target": 17.33437647903776,
+      "reference": [
+        17.04636747748461,
+        14.963899048782705,
+        19.99286291084597
+      ],
+      "rates": [
+        17.029930244692224,
+        14.947514843980096,
+        20.20652258159249
+      ],
+      "methods": {
+        "equal": 17.39465589008827,
+        "median": 17.029930244692224,
+        "legacyConsensus": 17.744581582279217,
+        "legacyCapacity": 18.777786864787537,
+        "regularized": 17.569618736183745
+      },
+      "weights": [
+        0.31157107723689226,
+        0.3132091891171268,
+        0.375219733645981
+      ],
+      "absPct": {
+        "equal": 0.34774490517962287,
+        "median": 1.7563148851284043,
+        "legacyConsensus": 2.3664254883209184,
+        "legacyCapacity": 8.326866486921366,
+        "regularized": 1.3570851967502808
+      }
+    },
+    {
+      "name": "firefox-stable",
+      "target": 14.836516117773423,
+      "reference": [
+        19.97044057608015,
+        5.043636636636636,
+        19.49547114060348
+      ],
+      "rates": [
+        19.83858434564809,
+        5.108589589589589,
+        19.790965318642794
+      ],
+      "methods": {
+        "equal": 14.912713084626825,
+        "median": 19.790965318642794,
+        "legacyConsensus": 14.899102716674776,
+        "legacyCapacity": 19.81677429888338,
+        "regularized": 14.9059079006508
+      },
+      "weights": [
+        0.3335865682755056,
+        0.33379764802622636,
+        0.33261578369826805
+      ],
+      "absPct": {
+        "equal": 0.5135772188601737,
+        "median": 33.39361587006388,
+        "legacyConsensus": 0.42184161298067335,
+        "legacyCapacity": 33.567571669631064,
+        "regularized": 0.46770941592041754
+      }
+    },
+    {
+      "name": "firefox-variable",
+      "target": 17.415640679526156,
+      "reference": [
+        17.147733667083855,
+        15.128747795414462,
+        19.97044057608015
+      ],
+      "rates": [
+        17.409568961201504,
+        15.06269992441421,
+        19.83858434564809
+      ],
+      "methods": {
+        "equal": 17.436951077087937,
+        "median": 17.409568961201504,
+        "legacyConsensus": 18.051122627016948,
+        "legacyCapacity": 18.914663549127763,
+        "regularized": 17.744036852052446
+      },
+      "weights": [
+        0.2965994559607729,
+        0.2877169401208908,
+        0.4156836039183364
+      ],
+      "absPct": {
+        "equal": 0.12236355787262579,
+        "median": 0.034863594376918994,
+        "legacyConsensus": 3.648915128559498,
+        "legacyCapacity": 8.607336917348436,
+        "regularized": 1.885639343216082
+      }
+    },
+    {
+      "name": "webkit-stable",
+      "target": 14.637350798953676,
+      "reference": [
+        20.03320930232558,
+        5.014591,
+        18.864252094535452
+      ],
+      "rates": [
+        19.623558889722432,
+        4.949055,
+        18.405327997999247
+      ],
+      "methods": {
+        "equal": 14.325980629240561,
+        "median": 18.405327997999247,
+        "legacyConsensus": 14.309846677450926,
+        "legacyCapacity": 19.064697646422452,
+        "regularized": 14.317913653345743
+      },
+      "weights": [
+        0.33327450231587596,
+        0.3339275027688931,
+        0.332797994915231
+      ],
+      "absPct": {
+        "equal": 2.127230357390714,
+        "median": 25.74220738984351,
+        "legacyConsensus": 2.2374548919478063,
+        "legacyCapacity": 30.246913586202066,
+        "regularized": 2.1823426246692663
+      }
+    },
+    {
+      "name": "webkit-variable",
+      "target": 17.801605584418983,
+      "reference": [
+        18.326982872859105,
+        15.04462457807226,
+        20.03320930232558
+      ],
+      "rates": [
+        18.064806100762596,
+        15.061166645830728,
+        19.623558889722432
+      ],
+      "methods": {
+        "equal": 17.58317721210525,
+        "median": 18.064806100762596,
+        "legacyConsensus": 17.87940267759978,
+        "legacyCapacity": 18.99055649677335,
+        "regularized": 17.731289944852517
+      },
+      "weights": [
+        0.29649734741820977,
+        0.31345460916414186,
+        0.39004804341764837
+      ],
+      "absPct": {
+        "equal": 1.2270150087187228,
+        "median": 1.4785212215575727,
+        "legacyConsensus": 0.43702290117522397,
+        "legacyCapacity": 6.67889706193136,
+        "regularized": 0.39499605377174946
+      }
+    },
+    {
+      "name": "mixed",
+      "target": 80,
+      "reference": [
+        100,
+        100,
+        40
+      ],
+      "rates": [
+        100,
+        100,
+        40
+      ],
+      "methods": {
+        "equal": 80,
+        "median": 100,
+        "legacyConsensus": 82.41909257415344,
+        "legacyCapacity": 100,
+        "regularized": 79.99999999999999
+      },
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "absPct": {
+        "equal": 0,
+        "median": 25,
+        "legacyConsensus": 3.0238657176917982,
+        "legacyCapacity": 25,
+        "regularized": 1.7763568394002505e-14
+      }
+    },
+    {
+      "name": "slowdown",
+      "target": 64,
+      "reference": [
+        80,
+        80,
+        32
+      ],
+      "rates": [
+        80,
+        80,
+        32
+      ],
+      "methods": {
+        "equal": 64,
+        "median": 80,
+        "legacyConsensus": 66.2438618143278,
+        "legacyCapacity": 80,
+        "regularized": 63.99999999999999
+      },
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "absPct": {
+        "equal": 0,
+        "median": 25,
+        "legacyConsensus": 3.5060340848871885,
+        "legacyCapacity": 25,
+        "regularized": 1.1102230246251565e-14
+      }
+    },
+    {
+      "name": "recovery",
+      "target": 80,
+      "reference": [
+        100,
+        100,
+        40
+      ],
+      "rates": [
+        100,
+        100,
+        40
+      ],
+      "methods": {
+        "equal": 80,
+        "median": 100,
+        "legacyConsensus": 82.518778045349,
+        "legacyCapacity": 100.00000000000001,
+        "regularized": 79.99999999999999
+      },
+      "weights": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "absPct": {
+        "equal": 0,
+        "median": 25,
+        "legacyConsensus": 3.1484725566862437,
+        "legacyCapacity": 25.000000000000018,
+        "regularized": 1.7763568394002505e-14
+      }
+    }
+  ],
+  "limitations": "Same qualified rates for all merges. Six illustrative upload groups from one pacer. v5 raw traces assume lane qualification. Synthetic slowdown cases check arithmetic. No independent device holdout."
+}

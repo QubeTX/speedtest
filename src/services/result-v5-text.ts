@@ -1,6 +1,7 @@
 // Copyright (c) 2026 QubeTX - ES Development LLC. All rights reserved.
 import type { SpeedTestResult } from '../types/speedtest';
 import { latencyStatistics, estimateTrace } from './measurement-v5';
+import { reportNumber } from './report-number';
 import contract from './measurement-contract-v5.json';
 import guide from './methodology-guide-v5.json';
 
@@ -50,12 +51,12 @@ export function latencySummary(latency: SpeedTestResult['httpLatency']): string 
   const worst = loaded.reduce((a, b) => a.delta! >= b.delta! ? a : b);
   const coverage = loaded.length < 2 ? ' Only one load direction was measured.' : '';
   if (worst.delta! <= 0) return 'No median latency increase was observed in the measured load conditions.' + coverage;
-  return `${worst.kind === 'upload' ? 'Upload' : 'Download'} activity added ${worst.delta!.toFixed(1)} ms to the typical web response.${coverage} Game and call response times may differ. This test cannot tell where the delay came from.`;
+  return `${worst.kind === 'upload' ? 'Upload' : 'Download'} activity added ${reportNumber(worst.delta!, 1)} ms to the typical web response.${coverage} Game and call response times may differ. This test cannot tell where the delay came from.`;
 }
 
 export function formatV5Result(result: Pick<SpeedTestResult, 'measurement' | 'providerSet' | 'httpLatency' | 'latencyStats' | 'warnings'>, context?: unknown): string {
   const m = result.measurement!;
-  const rate = (n: number | null) => n === null ? 'Unavailable' : `${n.toFixed(1)} Mbps`;
+  const rate = (n: number | null) => n === null ? 'Unavailable' : `${reportNumber(n, 1)} Mbps`;
   const lines = ['SpeedQX connection report', `Download speed: ${rate(m.download.sustainedMbps)}. Upload speed: ${rate(m.upload.sustainedMbps)}.`, latencySummary(result.httpLatency),
     'These speeds describe this device and the services tested. They do not prove the maximum speed of the internet connection. Web request failures are not a packet-loss measurement.',
     '', 'Measurement details · Methodology 5.0', `${result.providerSet === 'full' ? 'Deep' : 'Quick'} · ${m.stopReason}`];
@@ -68,7 +69,7 @@ export function formatV5Result(result: Pick<SpeedTestResult, 'measurement' | 'pr
   }
   lines.push(latencySummary(result.httpLatency));
   for (const row of latencyRows(result.httpLatency)) {
-    lines.push(`${row.kind} HTTP latency: ${row.stats ? `${row.stats.p50.toFixed(1)} ms median; P95 ${row.stats.p95.toFixed(1)} ms; PDV ${row.stats.pdv.toFixed(1)} ms` : row.attempts ? 'Attempted, no successful probes' : 'Not measured'}${row.delta === null ? '' : `; ${row.delta >= 0 ? '+' : ''}${row.delta.toFixed(1)} ms vs idle`}; ${row.count} successful samples${row.limited ? ' (limited tail sampling)' : ''}; probes failed ${row.failures}/${row.attempts}`);
+    lines.push(`${row.kind} HTTP latency: ${row.stats ? `${reportNumber(row.stats.p50, 1)} ms median; P95 ${reportNumber(row.stats.p95, 1)} ms; PDV ${reportNumber(row.stats.pdv, 1)} ms` : row.attempts ? 'Attempted, no successful probes' : 'Not measured'}${row.delta === null ? '' : `; ${row.delta >= 0 ? '+' : ''}${reportNumber(row.delta, 1)} ms vs idle`}; ${row.count} successful samples${row.limited ? ' (limited tail sampling)' : ''}; probes failed ${row.failures}/${row.attempts}`);
   }
   lines.push('PDV jitter = empirical P95 minus median HTTP latency. Fewer than 20 successful probes are flagged as limited tail sampling; more samples do not guarantee a precise tail estimate.');
   if (result.httpLatency) lines.push(`HTTP reference: ${result.httpLatency.endpoint}. ${HTTP_TIMING_DESCRIPTION}`);

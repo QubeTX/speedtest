@@ -1,0 +1,27 @@
+{
+  "note": "Paced loopback, independent receiver only for uploads. Download reference uses server writes. Grouped by condition, pooled across browsers.",
+  "results": [
+    {
+      "id": "long upload v5 2 lanes",
+      "n": 1,
+      "missing": 0,
+      "medianMbps": 0.0532,
+      "medianReferenceMbps": 0.0532,
+      "medianBiasPct": 0,
+      "medianAbsoluteErrorPct": 0,
+      "p90AbsoluteErrorPct": 0,
+      "medianOfferedBytes": null
+    },
+    {
+      "id": "long upload v6 4 lanes",
+      "n": 1,
+      "missing": 0,
+      "medianMbps": 18.9991,
+      "medianReferenceMbps": 18.8844,
+      "medianBiasPct": 0.6073,
+      "medianAbsoluteErrorPct": 0.6073,
+      "p90AbsoluteErrorPct": 0.6073,
+      "medianOfferedBytes": 22894899
+    }
+  ]
+}
