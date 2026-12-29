@@ -27,7 +27,7 @@
     {
       "title": "Quick and Deep",
       "paragraphs": [
-        "Quick targets about a minute and stops by 90 seconds. Deep reverses the order for a second round and can extend to check unstable results. It normally takes a few minutes, with a ten-minute safety limit.",
+        "Quick targets about a minute and stops by 90 seconds. It can retry a failed transfer or make a third pass if speeds disagree. Deep reverses the order for a second round and can extend to check unstable results. It normally takes a few minutes, with a ten-minute safety limit.",
         "The default data budgets are 5 GB for Quick and 20 GB for Deep. Protocol overhead and arriving socket data can add to these amounts. Upload data handed to the browser counts toward the budget even if the server has yet to confirm it. Smaller limits may leave some measurements incomplete."
       ]
     },

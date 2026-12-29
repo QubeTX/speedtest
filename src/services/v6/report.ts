@@ -10,6 +10,7 @@ export function formatV6Result(result: SpeedTestResult) {
   const r = result.v6!;
   const lines = [
     'SpeedQX · method ' + contract.version + ' · ' + (result.providerSet === 'fast' ? 'Quick' : 'Deep'),
+    'Outcome ' + r.stopReason,
     'Download ' + rate(r.download.sustainedMbps),
     'Upload ' + rate(r.upload.sustainedMbps),
     'Ping ' + ms(r.latency.ping),
@@ -20,7 +21,15 @@ export function formatV6Result(result: SpeedTestResult) {
   for (const d of ['download', 'upload'] as const) {
     const m = r[d];
     lines.push(
-      d + ' repeatable ' + rate(m.ceilingMbps) + (m.fastest ? ' via ' + m.fastest.network : ''),
+      d +
+        ' repeatable ' +
+        (m.ceilingMbps === null
+          ? m.sustainedMbps === null
+            ? 'No usable base pass'
+            : 'Unconfirmed (requires two positive passes on one route within ' +
+              contract.tolerance * 100 +
+              '%)'
+          : rate(m.ceilingMbps) + (m.fastest ? ' via ' + m.fastest.network : '')),
       d + ' loaded ' + ms(r.latency[d].ms) + ' · change ' + ms(r.latency[d].delta),
     );
     for (const c of m.contributors)

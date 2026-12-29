@@ -2,7 +2,7 @@ import { useState, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSpeedTestContext } from '../store/SpeedTestContext';
 import { useInstrumentReset } from '../hooks/useInstrumentReset';
-import { bytes, currentStep, readResult, type Live } from '../presentation/readings';
+import { bytes, currentStep, instrumentText, readResult, type Live } from '../presentation/readings';
 import { profiles, estimate } from '../presentation/method';
 import { Dialog, Icon, policy } from '../presentation/Controls';
 import TapeMechanism from '../components/mechanism/TapeMechanism';
@@ -66,6 +66,11 @@ function TransferHistory({ progress }: { progress: Live }) {
   );
 }
 
+function counterBytes(n: number) {
+  const [amount, unit] = bytes(n).split(' ');
+  return unit === 'B' ? amount + ' B' : instrumentText(amount) + ' ' + unit;
+}
+
 function TestOptions({ limit }: { limit: number }) {
   const { settings, updateSettings } = useSpeedTestContext();
   const [review, setReview] = useState(false);
@@ -73,7 +78,8 @@ function TestOptions({ limit }: { limit: number }) {
   return (
     <div className="test-options">
       <Link className="limit" to="/settings">
-        {bytes(limit)} data limit <span aria-hidden="true">›</span>
+        Data limit <b>{bytes(limit)}</b>
+        <span aria-hidden="true">›</span>
       </Link>
       <button
         className="toggle"
@@ -130,7 +136,7 @@ export default function MainTestView() {
       return;
     }
     setStopping(false);
-    if (result) reset.beginReset(result);
+    if (result && !summary?.failed) reset.beginReset(result);
     else void startTest(profile);
   };
   const handle = reset.resetting
@@ -139,11 +145,13 @@ export default function MainTestView() {
       ? stopping
         ? 'Stopping…'
         : 'Stop'
-      : display
-        ? 'New test'
-        : phase === 'error'
-          ? 'Retry'
-          : 'Start test';
+      : summary?.failed
+        ? 'Retry test'
+        : display
+          ? 'New test'
+          : phase === 'error'
+            ? 'Retry'
+            : 'Start test';
   return (
     <section ref={reset.instrumentRef} className="test-page arrive" aria-label="Speed test">
       <div className="console">
@@ -158,14 +166,24 @@ export default function MainTestView() {
           stopping={active && stopping}
         />
         <div className="actions">
-          <h1>{display ? 'Test results' : active ? label + ' test' : 'Internet speed test'}</h1>
+          <h1>
+            {summary?.failed
+              ? 'No readings'
+              : display
+                ? 'Test results'
+                : active
+                  ? label + ' test'
+                  : 'Internet speed test'}
+          </h1>
           {display && summary && run ? (
             <div className="finished">
-              <p>
-                {label} test · {bytes(run.bytesTransferred)} confirmed
-              </p>
-              {summary.partial && (
+              {!summary.failed && (
                 <p>
+                  {label} test · <b>{bytes(run.bytesTransferred)}</b> confirmed
+                </p>
+              )}
+              {summary.partial && (
+                <p role="status">
                   {run.stopReason === 'byte-limit' ? (
                     <>
                       The test reached its {bytes(run.byteLimit)} data limit.{' '}
@@ -176,10 +194,8 @@ export default function MainTestView() {
                       A {summary.limitedDirection} pass used its data allowance before enough samples arrived.{' '}
                       <Link to="/settings">Review data limit</Link>
                     </>
-                  ) : run.stopReason === 'complete' ? (
-                    'Some readings didn’t have enough samples.'
                   ) : (
-                    summary.status + '. Available readings are shown below.'
+                    summary.explanation
                   )}
                 </p>
               )}
@@ -222,10 +238,16 @@ export default function MainTestView() {
                     max={runData.byteLimit}
                     value={runData.budgetBytes}
                   />
-                  <p>{bytes(runData.confirmedBytes)} confirmed</p>
-                  <small>
-                    {bytes(runData.budgetBytes)} of {bytes(runData.byteLimit)} used or reserved
-                  </small>
+                  <div className="counter">
+                    <span>Confirmed</span>
+                    <b>{counterBytes(runData.confirmedBytes)}</b>
+                  </div>
+                  <div className="counter">
+                    <span>Used or reserved</span>
+                    <b>
+                      {counterBytes(runData.budgetBytes)} / {bytes(runData.byteLimit)}
+                    </b>
+                  </div>
                 </>
               )}
             </div>
@@ -262,9 +284,11 @@ export default function MainTestView() {
                 ? 'Resetting speed test'
                 : active
                   ? 'stop speed test'
-                  : display
-                    ? 'new test speed test'
-                    : 'start speed test'
+                  : summary?.failed
+                    ? 'Retry test'
+                    : display
+                      ? 'new test speed test'
+                      : 'start speed test'
             }
             onClick={action}
           >
@@ -277,7 +301,7 @@ export default function MainTestView() {
           </button>
         </div>
       </div>
-      <Readouts values={summary?.values} unit={settings.speedUnit} />
+      <Readouts values={summary?.values} unit={settings.speedUnit} live={active ? progress : undefined} />
       {advanced && result && run && (
         <Advanced result={result} run={run} unit={settings.speedUnit} close={() => setAdvanced(false)} />
       )}

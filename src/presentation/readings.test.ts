@@ -1,6 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { initialProgress, type SpeedTestResult } from '../types/speedtest';
-import { currentStep, readResult, formatValue, intervals, type Live, type PassTrace } from './readings';
+import {
+  currentStep,
+  instrumentText,
+  readResult,
+  formatValue,
+  intervals,
+  type Live,
+  type PassTrace,
+} from './readings';
 import { estimate, guide, profiles, report } from './method';
 import { scoreDirection, scoreProbes, type RunRecord } from '../services/v6/score';
 import { USE_V6, createProvider } from '../services/provider-factory';
@@ -42,9 +50,31 @@ describe('instrument contract', () => {
     expect(readResult(sample('byte-limit', null, 1, 0, 0))?.values).toEqual([null, 1, 0, 0]);
     expect(readResult(sample('complete', 0, 0, 0, 0))?.partial).toBe(false);
     const older = sample('complete', 0, 0, 0, 0);
-    expect(readResult({ ...older, v6: undefined, latencyStats: undefined } as SpeedTestResult)?.values).toEqual(
-      [333, 222, null, null],
-    );
+    expect(
+      readResult({ ...older, v6: undefined, latencyStats: undefined } as SpeedTestResult)?.values,
+    ).toEqual([333, 222, null, null]);
+  });
+  it('identifies empty runs without misreporting cancellations or measured zeros', () => {
+    const empty = sample('complete', null, null, null, null);
+    expect(readResult(empty)).toMatchObject({ failed: true, status: 'Test failed' });
+    empty.v6!.stopReason = 'failed';
+    empty.v6!.jobs = [{ reason: 'HTTP 429' } as RunRecord['jobs'][number]];
+    expect(readResult(empty)?.explanation).toContain('limited requests');
+    empty.v6!.stopReason = 'cancelled';
+    expect(readResult(empty)).toMatchObject({ failed: false, status: 'Test stopped' });
+    expect(readResult(sample('complete', 0, null, null, null))).toMatchObject({
+      failed: false,
+      status: 'Limited results',
+    });
+  });
+  it('holds two decimal places while preserving tiny positive readings', () => {
+    expect(['0', '9.9', '10', '999.99', '0.00025'].map(instrumentText)).toEqual([
+      '0.00',
+      '9.90',
+      '10.00',
+      '999.99',
+      '0.00025',
+    ]);
   });
   it('distinguishes an individual allowance from a run-wide cap', () => {
     const result = sample('complete', null, 21, 14, 1);
@@ -97,6 +127,8 @@ describe('instrument contract', () => {
     expect(current).toContain('method 6.0');
     expect(current).toContain('Download 0.00025 Mbps');
     expect(current).toContain('Upload Unavailable');
+    expect(current).toContain('download repeatable Unconfirmed');
+    expect(current).toContain('upload repeatable No usable base pass');
     expect(current).toContain('Ping 0.00 ms');
     expect(current).toContain('Jitter 0.00004 ms');
     expect(current).toContain('change -0.00021 ms');
@@ -133,7 +165,9 @@ describe('instrument contract', () => {
       value: null,
     });
     expect(currentStep({ ...p, phase: 'discovering' }).value).toBeNull();
-    expect(currentStep({ ...p, step: { ...p.step, purpose: 'diagnostic' } }).title).toBe('Comparing download');
+    expect(currentStep({ ...p, step: { ...p.step, purpose: 'diagnostic' } }).title).toBe(
+      'Comparing download',
+    );
   });
   it('plots measured intervals, preserving zero and breaking at invalid samples', () => {
     const trace = {

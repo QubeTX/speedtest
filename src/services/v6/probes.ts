@@ -66,11 +66,15 @@ export async function idleProbes(refs: Reference[], n: number, signal: AbortSign
       refs.map(async (ref, i) => {
         await delay(i * 40, owner.signal);
         await ref.sample('idle', owner.signal, true);
-        for (let k = 0; k < n && !ref.rateLimited && !owner.signal.aborted; k++) {
+        // Count replies, not attempts. Allow up to three replacements inside
+        // the original deadline, without polling an unreachable host forever.
+        const { samples, failures } = ref.record;
+        while (samples.idle.length < n && !ref.rateLimited && !owner.signal.aborted) {
           await ref.sample('idle', owner.signal);
           if (!owner.signal.aborted) update();
-          if (ref.record.failures.idle >= 3 && !ref.record.samples.idle.length) break;
-          if (k + 1 < n) await delay(65, owner.signal);
+          if (failures.idle >= 3 && !samples.idle.length) break;
+          if (samples.idle.length + failures.idle >= n + 3) break;
+          if (samples.idle.length < n && !ref.rateLimited) await delay(65, owner.signal);
         }
       }),
     );

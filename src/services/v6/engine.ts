@@ -31,6 +31,7 @@ const cloudflare: Target = {
   upload: 'https://speed.cloudflare.com/__up',
   probe: 'https://speed.cloudflare.com/__down?bytes=0',
 };
+const transient = (reason?: string) => /^(Transfer failed|HTTP 50[0234])$/.test(reason ?? '');
 const mlab = (s: Source) => s === 'msak' || s === 'ndt7';
 const label = (s: Source) => (s === 'ndt7' ? 'M-Lab NDT7' : contract.networkGroups[s]);
 
@@ -65,7 +66,10 @@ export function confirmations(traces: Trace[], deep: boolean): Job[] {
       .map((c) => ({
         provider: c.provider,
         direction,
-        pass: deep ? 3 : 2,
+        pass:
+          deep || traces.some((t) => t.direction === direction && t.provider === c.provider && t.pass === 2)
+            ? 3
+            : 2,
         purpose: 'confirm' as const,
         durationMs: deep ? contract.profiles.full.directionMs : contract.confirmationMs,
       }));
@@ -183,8 +187,9 @@ export class V6Provider implements SpeedTestProvider {
         phase: 'discovering',
         currentProvider: label(provider),
         serverName: null,
-        downloadSpeed: null,
-        uploadSpeed: null,
+        // Show the other direction's qualified base reading between jobs.
+        downloadSpeed: direction === 'download' ? null : scoreDirection(traces, 'download').sustainedMbps,
+        uploadSpeed: direction === 'upload' ? null : scoreDirection(traces, 'upload').sustainedMbps,
         downloadProgress: 0,
         uploadProgress: 0,
       });
@@ -309,6 +314,26 @@ export class V6Provider implements SpeedTestProvider {
       if (alternate.length && !signal.aborted) {
         await runBase(alternate.filter((j) => scoreDirection(traces, j.direction).contributors.length < 2));
       }
+      // Recover a missing Quick direction once, only after the alternate
+      // had its chance. Never retry rate limits or invalid response bodies.
+      if (!deep && !signal.aborted) {
+        const recovery: Job[] = [];
+        for (const direction of dirs) {
+          if (scoreDirection(traces, direction).sustainedMbps !== null) continue;
+          const failed = jobs.find(
+            (j) => j.direction === direction && !mlab(j.provider) && canAttempt(j) && transient(j.reason),
+          );
+          if (failed && policy.capMs - elapsed() >= (recovery.length + 1) * failed.durationMs)
+            recovery.push({
+              direction,
+              provider: failed.provider,
+              durationMs: failed.durationMs,
+              purpose: 'base',
+              pass: 2,
+            });
+        }
+        await runBase(recovery);
+      }
       const extra = confirmations(traces, deep);
       if (deep && canUseMLab() && !blocked.has('ndt7'))
         for (const direction of dirs)
@@ -317,6 +342,27 @@ export class V6Provider implements SpeedTestProvider {
       for (const job of extra) {
         if (signal.aborted) break;
         await transfer(job);
+      }
+      // Give both directions their first confirmation before using spare
+      // time for a tie-break. Keep all confirmations out of the composite.
+      if (!deep && !signal.aborted) {
+        const retry = extra.filter(
+          (job) =>
+            job.pass === 2 &&
+            canAttempt(job) &&
+            traces.some(
+              (t) =>
+                t.direction === job.direction &&
+                t.purpose === 'confirm' &&
+                (t.stopReason === 'complete' || transient(t.reason)),
+            ) &&
+            scoreDirection(traces, job.direction).ceilingMbps === null,
+        );
+        total += retry.length;
+        for (const job of retry) {
+          if (signal.aborted) break;
+          await transfer({ ...job, pass: 3 });
+        }
       }
     } finally {
       document.removeEventListener('visibilitychange', hidden);
@@ -347,7 +393,13 @@ export class V6Provider implements SpeedTestProvider {
       byteLimit: run.limit,
       budgetBytes: run.used,
       bytesTransferred: counted,
-      stopReason: run.reason,
+      stopReason:
+        run.reason === 'complete' &&
+        download.sustainedMbps === null &&
+        upload.sustainedMbps === null &&
+        latency.ping === null
+          ? 'failed'
+          : run.reason,
     };
     for (const d of dirs) for (const warning of record[d].warnings) warnings.add(d + ': ' + warning);
     if (latency.jitter === null) warnings.add('Insufficient idle samples for jitter');
