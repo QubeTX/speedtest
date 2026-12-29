@@ -38,10 +38,16 @@ export function readResult(result: SpeedTestResult | null) {
     ? result.v6.latency
     : { ping: result.latencyStats?.p50 ?? null, jitter: result.latencyStats?.pdv ?? null };
   const values = [record.download.sustainedMbps, record.upload.sustainedMbps, latency.ping, latency.jitter];
+  // An individual pass can exhaust its allocation while the run still has a reserve.
+  const limitedDirection = record.traces?.find(
+    (t) => t.stopReason === 'byte-limit' && record[t.direction].sustainedMbps === null,
+  )?.direction;
+  const limited = record.stopReason === 'complete' && limitedDirection !== undefined;
   return {
     record,
     values,
-    status: stopLabels[record.stopReason],
+    limitedDirection,
+    status: limited ? 'Limited results' : stopLabels[record.stopReason],
     partial: record.stopReason !== 'complete' || values.includes(null),
   };
 }

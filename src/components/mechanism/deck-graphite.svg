@@ -118,7 +118,7 @@
 <stop offset="1" stop-color="#010508" stop-opacity=".5"/>
 </radialGradient>
 <pattern id="brush" width="48" height="7" patternUnits="userSpaceOnUse">
-<path d="M0 .5H48 M0 3H48 M0 5H48" stroke="#fff" stroke-width=".55" opacity=".055"/>
+<path d="M0 .5H48 M0 3H48 M0 5H48" stroke="#fdfbf5" stroke-width=".55" opacity=".055"/>
 <path d="M0 1H48 M0 4H48" stroke="#14171b" stroke-width=".55" opacity=".08"/>
 </pattern>
 <clipPath id="window">
@@ -482,19 +482,19 @@
 <g data-rotor="256,257,8" opacity="1" transform="translate(256 257) rotate(8)">
 <g transform="translate(0 0) rotate(0)" opacity="1">
 <path d="M-17 -45 Q-10 -51 -10 -71 L-8 -124 Q-8 -134 -15 -136 L15 -136 Q8 -134 8 -124 L10 -71 Q10 -51 17 -45Z" fill="url(#spoke)" stroke="#121a22" stroke-width="1.5" />
-<path d="M-5 -124 L-6 -66" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".65"/>
+<path d="M-5 -124 L-6 -66" fill="none" stroke="#fdfbf5" stroke-width="1.3" opacity=".65"/>
 <path d="M4 -124 L6 -66" fill="none" stroke="#45484e" stroke-width="0.9" opacity=".48"/>
 <rect x="-4" y="-130" width="8" height="4" rx="1" fill="#e56b35" stroke="none" stroke-width="1"/>
 </g>
 <g transform="translate(0 0) rotate(120)" opacity="1">
 <path d="M-17 -45 Q-10 -51 -10 -71 L-8 -124 Q-8 -134 -15 -136 L15 -136 Q8 -134 8 -124 L10 -71 Q10 -51 17 -45Z" fill="url(#spoke)" stroke="#121a22" stroke-width="1.5" />
-<path d="M-5 -124 L-6 -66" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".65"/>
+<path d="M-5 -124 L-6 -66" fill="none" stroke="#fdfbf5" stroke-width="1.3" opacity=".65"/>
 <path d="M4 -124 L6 -66" fill="none" stroke="#45484e" stroke-width="0.9" opacity=".48"/>
 <rect x="-4" y="-130" width="8" height="4" rx="1" fill="#59616a" stroke="none" stroke-width="1"/>
 </g>
 <g transform="translate(0 0) rotate(240)" opacity="1">
 <path d="M-17 -45 Q-10 -51 -10 -71 L-8 -124 Q-8 -134 -15 -136 L15 -136 Q8 -134 8 -124 L10 -71 Q10 -51 17 -45Z" fill="url(#spoke)" stroke="#121a22" stroke-width="1.5" />
-<path d="M-5 -124 L-6 -66" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".65"/>
+<path d="M-5 -124 L-6 -66" fill="none" stroke="#fdfbf5" stroke-width="1.3" opacity=".65"/>
 <path d="M4 -124 L6 -66" fill="none" stroke="#45484e" stroke-width="0.9" opacity=".48"/>
 <rect x="-4" y="-130" width="8" height="4" rx="1" fill="#59616a" stroke="none" stroke-width="1"/>
 </g>
@@ -560,19 +560,19 @@
 <g data-rotor="744,257,43" opacity="1" transform="translate(744 257) rotate(43)">
 <g transform="translate(0 0) rotate(0)" opacity="1">
 <path d="M-17 -45 Q-10 -51 -10 -71 L-8 -124 Q-8 -134 -15 -136 L15 -136 Q8 -134 8 -124 L10 -71 Q10 -51 17 -45Z" fill="url(#spoke)" stroke="#121a22" stroke-width="1.5" />
-<path d="M-5 -124 L-6 -66" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".65"/>
+<path d="M-5 -124 L-6 -66" fill="none" stroke="#fdfbf5" stroke-width="1.3" opacity=".65"/>
 <path d="M4 -124 L6 -66" fill="none" stroke="#45484e" stroke-width="0.9" opacity=".48"/>
 <rect x="-4" y="-130" width="8" height="4" rx="1" fill="#e56b35" stroke="none" stroke-width="1"/>
 </g>
 <g transform="translate(0 0) rotate(120)" opacity="1">
 <path d="M-17 -45 Q-10 -51 -10 -71 L-8 -124 Q-8 -134 -15 -136 L15 -136 Q8 -134 8 -124 L10 -71 Q10 -51 17 -45Z" fill="url(#spoke)" stroke="#121a22" stroke-width="1.5" />
-<path d="M-5 -124 L-6 -66" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".65"/>
+<path d="M-5 -124 L-6 -66" fill="none" stroke="#fdfbf5" stroke-width="1.3" opacity=".65"/>
 <path d="M4 -124 L6 -66" fill="none" stroke="#45484e" stroke-width="0.9" opacity=".48"/>
 <rect x="-4" y="-130" width="8" height="4" rx="1" fill="#59616a" stroke="none" stroke-width="1"/>
 </g>
 <g transform="translate(0 0) rotate(240)" opacity="1">
 <path d="M-17 -45 Q-10 -51 -10 -71 L-8 -124 Q-8 -134 -15 -136 L15 -136 Q8 -134 8 -124 L10 -71 Q10 -51 17 -45Z" fill="url(#spoke)" stroke="#121a22" stroke-width="1.5" />
-<path d="M-5 -124 L-6 -66" fill="none" stroke="#ffffff" stroke-width="1.3" opacity=".65"/>
+<path d="M-5 -124 L-6 -66" fill="none" stroke="#fdfbf5" stroke-width="1.3" opacity=".65"/>
 <path d="M4 -124 L6 -66" fill="none" stroke="#45484e" stroke-width="0.9" opacity=".48"/>
 <rect x="-4" y="-130" width="8" height="4" rx="1" fill="#59616a" stroke="none" stroke-width="1"/>
 </g>
@@ -767,7 +767,7 @@
 </g>
 <g>
 <rect x="421" y="167" width="158" height="167" rx="11" fill="url(#raster)" stroke="none" stroke-width="1"/>
-<path d="M423 179Q423 169 436 169H562Q574 169 575 181L575 194Q496 181 423 195Z" fill="#ffffff" stroke="none" stroke-width="0" opacity=".04"/>
+<path d="M423 179Q423 169 436 169H562Q574 169 575 181L575 194Q496 181 423 195Z" fill="#fdfbf5" stroke="none" stroke-width="0" opacity=".04"/>
 <rect x="423" y="169" width="154" height="163" rx="10" fill="none" stroke="#0a0c0f" stroke-width="3"/>
 </g>
 <g id="shoe" transform="translate(500 420)">
@@ -837,7 +837,7 @@
 <path d="M764 417v-4" fill="none" stroke="#d9d9d3" stroke-width="1" />
 <path d="M771 417v-4" fill="none" stroke="#d9d9d3" stroke-width="1" />
 <path d="M778 417v-8" fill="none" stroke="#d9d9d3" stroke-width="1" />
-<path d="M60 115H753L453 456H261L547 97H473L166 456H50V130Z" fill="#ffffff" stroke="none" stroke-width="0" opacity=".022"/>
+<path d="M60 115H753L453 456H261L547 97H473L166 456H50V130Z" fill="#fdfbf5" stroke="none" stroke-width="0" opacity=".022"/>
 <rect x="50" y="98" width="900" height="358" rx="26" fill="url(#glass)" stroke="none" stroke-width="1"/>
 <rect x="50" y="98" width="900" height="358" rx="26" fill="none" stroke="#090b0c" stroke-width="7"/>
 </g>

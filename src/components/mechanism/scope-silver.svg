@@ -21,7 +21,7 @@
 <stop offset="1" stop-color="#bac3c9"/>
 </linearGradient>
 <linearGradient id="m-edge" x2="0" y2="1">
-<stop offset="0" stop-color="#ffffff"/>
+<stop offset="0" stop-color="#fdfbf5"/>
 <stop offset="0.3333333333333333" stop-color="#f7fdff"/>
 <stop offset="0.6666666666666666" stop-color="#dce2e9"/>
 <stop offset="1" stop-color="#8898a2"/>
@@ -83,17 +83,17 @@
 <stop offset="1" stop-color="#d8c39d"/>
 </linearGradient>
 <pattern id="m-lathe" width="150" height="9" patternUnits="userSpaceOnUse">
-<path d="M0 0h150" stroke="#fff" stroke-width="0.3" fill="none" opacity="0.038"/>
+<path d="M0 0h150" stroke="#fdfbf5" stroke-width="0.3" fill="none" opacity="0.038"/>
 <path d="M0 0.75h150" stroke="#000" stroke-width="0.3" fill="none" opacity="0.059165837856043846"/>
-<path d="M0 1.5h150" stroke="#fff" stroke-width="0.3" fill="none" opacity="0.08752666968705078"/>
+<path d="M0 1.5h150" stroke="#fdfbf5" stroke-width="0.3" fill="none" opacity="0.08752666968705078"/>
 <path d="M0 2.25h150" stroke="#000" stroke-width="0.3" fill="none" opacity="0.07600165094418784"/>
-<path d="M0 3h150" stroke="#fff" stroke-width="0.3" fill="none" opacity="0.043723070097988634"/>
+<path d="M0 3h150" stroke="#fdfbf5" stroke-width="0.3" fill="none" opacity="0.043723070097988634"/>
 <path d="M0 3.75h150" stroke="#000" stroke-width="0.3" fill="none" opacity="0.04427549251424573"/>
-<path d="M0 4.5h150" stroke="#fff" stroke-width="0.3" fill="none" opacity="0.07674186067997543"/>
+<path d="M0 4.5h150" stroke="#fdfbf5" stroke-width="0.3" fill="none" opacity="0.07674186067997543"/>
 <path d="M0 5.25h150" stroke="#000" stroke-width="0.3" fill="none" opacity="0.08722586993867122"/>
-<path d="M0 6h150" stroke="#fff" stroke-width="0.3" fill="none" opacity="0.05832337597262187"/>
+<path d="M0 6h150" stroke="#fdfbf5" stroke-width="0.3" fill="none" opacity="0.05832337597262187"/>
 <path d="M0 6.75h150" stroke="#000" stroke-width="0.3" fill="none" opacity="0.03801441806972438"/>
-<path d="M0 7.5h150" stroke="#fff" stroke-width="0.3" fill="none" opacity="0.06001320093570024"/>
+<path d="M0 7.5h150" stroke="#fdfbf5" stroke-width="0.3" fill="none" opacity="0.06001320093570024"/>
 <path d="M0 8.25h150" stroke="#000" stroke-width="0.3" fill="none" opacity="0.08780029938062309"/>
 </pattern>
  <pattern id="m-raster" width="4" height="3.25" patternUnits="userSpaceOnUse">
@@ -121,12 +121,12 @@
 <rect x="1" y="4" width="618" height="210" rx="24" fill="url(#m-shell)" stroke="#606e78" stroke-width="2"/>
 <rect x="1" y="1" width="618" height="208" rx="23" fill="url(#m-edge)" stroke="#606e78" stroke-width="1.2"/>
 <rect x="4" y="4" width="612" height="202" rx="20" fill="url(#m-side)" stroke="none" stroke-width="1"/>
-<rect x="5" y="5" width="610" height="200" rx="19" fill="url(#m-panel)" stroke="#ffffff42" stroke-width="1"/>
+<rect x="5" y="5" width="610" height="200" rx="19" fill="url(#m-panel)" stroke="#fdfbf542" stroke-width="1"/>
 <rect x="5" y="5" width="610" height="200" rx="19" fill="url(#m-lathe)" stroke="none" stroke-width="1"/>
 <rect x="6" y="6" width="608" height="198" rx="18" fill="none" stroke="#0002" stroke-width="0.65"/>
 <g transform="translate(21 21)">
 <g transform="rotate(-11)">
-<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#ffffff50" stroke-width="1"/>
+<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#fdfbf550" stroke-width="1"/>
 <circle cx="0" cy="0" r="5.4" fill="url(#m-shiny)" stroke="#0f181c" stroke-width="1.2"/>
 <circle cx="0" cy="0" r="3.7" fill="none" stroke="#0004" stroke-width="0.6"/>
 <path d="M-3.5 0H3.5M0 -3.5V3.5" stroke="#232a2e" stroke-width="1.8" fill="none" />
@@ -134,7 +134,7 @@
 </g>
 <g transform="translate(599 21)">
 <g transform="rotate(21)">
-<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#ffffff50" stroke-width="1"/>
+<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#fdfbf550" stroke-width="1"/>
 <circle cx="0" cy="0" r="5.4" fill="url(#m-shiny)" stroke="#0f181c" stroke-width="1.2"/>
 <circle cx="0" cy="0" r="3.7" fill="none" stroke="#0004" stroke-width="0.6"/>
 <path d="M-3.5 0H3.5M0 -3.5V3.5" stroke="#232a2e" stroke-width="1.8" fill="none" />
@@ -142,7 +142,7 @@
 </g>
 <g transform="translate(21 189)">
 <g transform="rotate(40)">
-<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#ffffff50" stroke-width="1"/>
+<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#fdfbf550" stroke-width="1"/>
 <circle cx="0" cy="0" r="5.4" fill="url(#m-shiny)" stroke="#0f181c" stroke-width="1.2"/>
 <circle cx="0" cy="0" r="3.7" fill="none" stroke="#0004" stroke-width="0.6"/>
 <path d="M-3.5 0H3.5M0 -3.5V3.5" stroke="#232a2e" stroke-width="1.8" fill="none" />
@@ -150,7 +150,7 @@
 </g>
 <g transform="translate(599 189)">
 <g transform="rotate(-19)">
-<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#ffffff50" stroke-width="1"/>
+<circle cx="0" cy="1" r="6.25" fill="#0005" stroke="#fdfbf550" stroke-width="1"/>
 <circle cx="0" cy="0" r="5.4" fill="url(#m-shiny)" stroke="#0f181c" stroke-width="1.2"/>
 <circle cx="0" cy="0" r="3.7" fill="none" stroke="#0004" stroke-width="0.6"/>
 <path d="M-3.5 0H3.5M0 -3.5V3.5" stroke="#232a2e" stroke-width="1.8" fill="none" />
@@ -158,7 +158,7 @@
 </g>
 <rect x="30" y="27" width="367" height="150" rx="16" fill="url(#m-rim)" stroke="#0006" stroke-width="1"/>
 <rect x="32" y="29" width="363" height="145" rx="14" fill="#0e1114" stroke="#000" stroke-width="1.3"/>
-<rect x="37" y="34" width="353" height="135" rx="9" fill="url(#m-glass)" stroke="#ffffff31" stroke-width="1.1"/>
+<rect x="37" y="34" width="353" height="135" rx="9" fill="url(#m-glass)" stroke="#fdfbf531" stroke-width="1.1"/>
 <path d="M83 47V151" stroke="#68988d5e" stroke-width="0.8" fill="none" />
 <path d="M107 47V151" stroke="#68988d5e" stroke-width="0.8" fill="none" />
 <path d="M131 47V151" stroke="#68988d5e" stroke-width="0.8" fill="none" />
@@ -201,12 +201,12 @@
 <g transform="translate(37 34)">
 <rect x="0" y="0" width="353" height="135" rx="9" fill="url(#m-shade)" stroke="none" stroke-width="1"/>
 <path d="M11 1H155.32L84.72 134H9Q1 134 1 126V9Q1 1 11 1" stroke="none" stroke-width="0" fill="url(#m-hue)" />
-<path d="M13 1.5H340" stroke="#fff2" stroke-width="1.25" fill="none" />
+<path d="M13 1.5H340" stroke="#fdfbf522" stroke-width="1.25" fill="none" />
 <rect x="1" y="1" width="351" height="133" rx="9" fill="none" stroke="#0005" stroke-width="2"/>
 </g>
 <rect x="411" y="28" width="166" height="145" rx="14" fill="url(#m-rim)" stroke="#0006" stroke-width="1"/>
 <rect x="413" y="30" width="162" height="140" rx="12" fill="#0e1114" stroke="#000" stroke-width="1.3"/>
-<rect x="418" y="35" width="152" height="130" rx="7" fill="url(#m-paper)" stroke="#ffffff31" stroke-width="1.1"/>
+<rect x="418" y="35" width="152" height="130" rx="7" fill="url(#m-paper)" stroke="#fdfbf531" stroke-width="1.1"/>
 <path d="M438.77241258289416 82.93480698712496A94 94 0 0 1 549.2275874171058 82.93480698712496" stroke="#3e3a2d" stroke-width="1.2" fill="none" />
 <path d="M438.77241258289416 82.93480698712496L447.58532546860255 95.07286970194545" stroke="#37352d" stroke-width="1.8" fill="none" />
 <path d="M441.1876910364344 81.23844123259305L447.9296879254002 91.16544873481521" stroke="#37352d" stroke-width="1" fill="none" />
@@ -267,7 +267,7 @@
 <g transform="translate(418 35)">
 <rect x="0" y="0" width="152" height="130" rx="9" fill="url(#m-shade)" stroke="none" stroke-width="1"/>
 <path d="M11 1H66.88L36.48 129H9Q1 129 1 121V9Q1 1 11 1" stroke="none" stroke-width="0" fill="url(#m-hue)" />
-<path d="M13 1.5H139" stroke="#fff2" stroke-width="1.25" fill="none" />
+<path d="M13 1.5H139" stroke="#fdfbf522" stroke-width="1.25" fill="none" />
 <rect x="1" y="1" width="150" height="128" rx="9" fill="none" stroke="#0005" stroke-width="2"/>
 </g>
 <g transform="translate(51 190)">
@@ -277,23 +277,23 @@
 </g>
 <text x="69" y="195" text-anchor="start" fill="#273338" font-size="13" font-weight="600" font-family="Gail Rock,monospace" letter-spacing="0.75">RESPONSE  /  ms</text>
 <g transform="translate(318 183)">
-<rect x="0" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="0" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="0" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="8" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="8" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="8" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="16" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="16" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="16" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="24" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="24" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="24" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="32" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="32" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="32" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="40" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="40" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="40" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="48" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="48" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="48" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="56" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="56" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="56" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
-<rect x="64" y="1" width="4" height="13" rx="1.8" fill="#fff4" stroke="none" stroke-width="1"/>
+<rect x="64" y="1" width="4" height="13" rx="1.8" fill="#fdfbf544" stroke="none" stroke-width="1"/>
 <rect x="64" y="0" width="4" height="13" rx="1.8" fill="#0009" stroke="none" stroke-width="1"/>
 </g>
 <text x="493" y="195" text-anchor="middle" fill="#273338" font-size="13" font-weight="600" font-family="Gail Rock,monospace" letter-spacing="1.3">MEDIAN  /  ms</text>

@@ -42,9 +42,23 @@ describe('instrument contract', () => {
     expect(readResult(sample('byte-limit', null, 1, 0, 0))?.values).toEqual([null, 1, 0, 0]);
     expect(readResult(sample('complete', 0, 0, 0, 0))?.partial).toBe(false);
     const older = sample('complete', 0, 0, 0, 0);
-    expect(
-      readResult({ ...older, v6: undefined, latencyStats: undefined } as SpeedTestResult)?.values,
-    ).toEqual([333, 222, null, null]);
+    expect(readResult({ ...older, v6: undefined, latencyStats: undefined } as SpeedTestResult)?.values).toEqual(
+      [333, 222, null, null],
+    );
+  });
+  it('distinguishes an individual allowance from a run-wide cap', () => {
+    const result = sample('complete', null, 21, 14, 1);
+    result.v6!.traces = [{ direction: 'download', stopReason: 'byte-limit' } as RunRecord['traces'][number]];
+    expect(readResult(result)).toMatchObject({
+      status: 'Limited results',
+      limitedDirection: 'download',
+      partial: true,
+    });
+    result.v6!.stopReason = 'byte-limit';
+    expect(readResult(result)?.status).toBe('Data limit reached');
+    result.v6!.stopReason = 'complete';
+    result.v6!.download.sustainedMbps = 0;
+    expect(readResult(result)).toMatchObject({ status: 'Test complete', partial: false });
   });
   it('selects matching limits, guide and active provider', () => {
     expect(createProvider('both')).toBeInstanceOf(USE_V6 ? V6Provider : V5Provider);
@@ -119,9 +133,7 @@ describe('instrument contract', () => {
       value: null,
     });
     expect(currentStep({ ...p, phase: 'discovering' }).value).toBeNull();
-    expect(currentStep({ ...p, step: { ...p.step, purpose: 'diagnostic' } }).title).toBe(
-      'Comparing download',
-    );
+    expect(currentStep({ ...p, step: { ...p.step, purpose: 'diagnostic' } }).title).toBe('Comparing download');
   });
   it('plots measured intervals, preserving zero and breaking at invalid samples', () => {
     const trace = {

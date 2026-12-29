@@ -95,7 +95,7 @@ function Chart({ trace, unit }: { trace: PassTrace; unit: SpeedUnit }) {
             opacity="0"
           />
         )}
-        <circle cx={x(sample)} cy={y(sample)} r="5" fill="white" stroke="currentColor" strokeWidth="2" />
+        <circle cx={x(sample)} cy={y(sample)} r="5" fill="#fdfbf5" stroke="currentColor" strokeWidth="2" />
       </svg>
       <input
         type="range"
@@ -200,7 +200,11 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           <p>
             {source(provider)} · {trace.streams} {trace.streams === 1 ? 'stream' : 'streams'} ·{' '}
             {trace.transport.toUpperCase()} ·{' '}
-            {trace.stopReason === 'complete' ? 'Pass complete' : stopLabels[trace.stopReason]}{' '}
+            {trace.stopReason === 'complete'
+              ? 'Pass complete'
+              : trace.stopReason === 'byte-limit'
+                ? 'Pass allowance used'
+                : stopLabels[trace.stopReason]}{' '}
             {trace.integrityError || trace.reason}
             {trace.route && <> · {trace.route}</>}
             {trace.maxGapMs != null && <> · Longest interval {ms(trace.maxGapMs)}</>}

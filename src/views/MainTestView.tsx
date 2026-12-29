@@ -124,8 +124,21 @@ export default function MainTestView() {
               </p>
               {summary.partial && (
                 <p>
-                  {run.stopReason === 'complete' ? 'Some readings are unavailable.' : summary.status + '.'} Only
-                  qualified readings are shown.
+                  {run.stopReason === 'byte-limit' ? (
+                    <>
+                      The test reached its {bytes(run.byteLimit)} data limit.{' '}
+                      <Link to="/settings">Review data limit</Link>
+                    </>
+                  ) : run.stopReason === 'complete' && summary.limitedDirection ? (
+                    <>
+                      A {summary.limitedDirection} pass used its data allowance before enough samples arrived.{' '}
+                      <Link to="/settings">Review data limit</Link>
+                    </>
+                  ) : run.stopReason === 'complete' ? (
+                    'Some readings didn’t have enough samples.'
+                  ) : (
+                    summary.status + '. Available readings are shown below.'
+                  )}
                 </p>
               )}
               <button

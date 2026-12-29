@@ -124,7 +124,7 @@ const TapeReel = forwardRef<SVGGElement, TapeReelProps>(function TapeReel(
           y1={REEL.cy + striaInner * striaSin}
           x2={REEL.cx + striaOuter * striaCos}
           y2={REEL.cy + striaOuter * striaSin}
-          stroke="rgba(255,255,255,0.22)"
+          stroke="rgba(253, 251, 245,0.22)"
           strokeWidth={0.7}
         />
       )}

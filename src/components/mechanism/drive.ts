@@ -85,6 +85,7 @@ export function drive(
     lit = -1,
     switched = start,
     previous = -Infinity,
+    lastProbe = -1,
     key = '';
   function draw(now: number) {
     const dt = clamp((now - last) / 50) * 0.05;
@@ -109,17 +110,26 @@ export function drive(
       position.current = move(position.current, velocity, dt);
     } else velocity = 0;
     paint(position.current);
-    if (now - previous >= 32 || steady || switched === now) {
+    // Paint the latency lamp when a probe returns. Leave the interval between
+    // observations free of changes to the SVG surface.
+    const update = lit === 0 ? p.received !== lastProbe : now - previous >= 32;
+    if (update || steady || switched === now) {
+      lastProbe = p.received;
       previous = now;
       const dip = ease(age / 0.06) * Math.exp(-Math.max(0, age - 0.06) / 0.21);
       const power = steady ? 1 : lamp(now / 1000, lit, dip, seed);
       lamps.forEach((lens, i) => illumination(lens, lit === i ? power : 0));
-      panel.style.setProperty('--brightness', String(fq(numericLight(now / 1000, seed, steady, power))));
+      const brightness = String(fq(numericLight(now / 1000, seed, steady, power)));
+      for (const target of panel.querySelectorAll<HTMLElement>('.strip, .readings, .advanced-key')) {
+        target.style.setProperty('--brightness', brightness);
+      }
       const target = transfer ? clamp(p.progress / 100) : 0;
       level = steady ? target : level + (target - level) * 0.33;
       bars.forEach((bar, i) => attr(bar, 'opacity', fq(ease((14 * level - i + 0.29) / 1.45))));
       attr(shoe, 'transform', 'translate(500 ' + (transfer ? 424 : 420) + ')');
-      element.style.setProperty('--flow', String(fq(position.current * 36.34)));
+      element
+        .querySelector<SVGSVGElement>('.crt')
+        ?.style.setProperty('--flow', String(fq(position.current * 36.34)));
     }
     if (!steady) raf = requestAnimationFrame(draw);
   }

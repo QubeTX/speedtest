@@ -45,7 +45,7 @@ function useAppearanceState() {
   const dark = finish === 'System' ? systemDark : finish === 'Dark';
   useLayoutEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#131617' : '#fbfcfb');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#131617' : '#faf8f2');
   }, [dark]);
   const change = useCallback((value: Finish) => {
     set(value);

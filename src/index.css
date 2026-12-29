@@ -78,19 +78,21 @@
   box-sizing: border-box;
 }
 :root {
-  --bg: #fbfcfb;
-  --card: #fff;
+  /* Warm paper across the entire page, including overscroll. */
+  --bg: #faf8f2;
+  background: var(--bg);
+  --card: #fdfbf5;
   --ink: #151d20;
   --muted: #535f64;
   --soft: #617075;
-  --rule: #dfe4e4;
-  --track: #edf0f0;
+  --rule: #e2dfd6;
+  --track: #eeece5;
   --accent: #006c60;
-  --toggle: #aab4b7;
+  --toggle: #a4afad;
   --lamp: #48e4cd;
   --switch: #083e38;
   --terrace: 0 10px 20px -9px #0e212333, 0 24px 38px -25px #0e21232a;
-  --pick: #fff;
+  --pick: #fdfbf5;
 }
 :root.dark {
   color-scheme: dark;
@@ -359,7 +361,7 @@ h3 {
   height: 18px;
   border-radius: 50%;
   box-shadow: 0 1px 2px #0003;
-  background: white;
+  background: #fdfbf5;
 }
 .toggle[aria-checked='true'] .lever {
   background: var(--accent);

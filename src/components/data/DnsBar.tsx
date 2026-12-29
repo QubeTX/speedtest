@@ -109,7 +109,7 @@ export default function DnsBar({ dnsCheck, phase }: DnsBarProps) {
         bottom: '100%',
         left: 0,
         right: 0,
-        backgroundColor: 'rgba(255, 255, 255, 0.97)',
+        backgroundColor: 'rgba(253, 251, 245, 0.97)',
         backdropFilter: 'blur(12px)',
         WebkitBackdropFilter: 'blur(12px)',
         borderTop: borders.stroke,
@@ -272,7 +272,7 @@ export default function DnsBar({ dnsCheck, phase }: DnsBarProps) {
         }
       }}
       onMouseEnter={(e) => {
-        if (interactive) e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.5)';
+        if (interactive) e.currentTarget.style.backgroundColor = 'rgba(253, 251, 245,0.5)';
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.backgroundColor = 'transparent';
