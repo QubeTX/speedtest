@@ -1,6 +1,6 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { RunBudget } from '../acquisition-v5';
-import { Allowance, collect, nextUpload, validRange } from '../v6/collect';
+import { Allowance, collect, nextUpload, previewMbps, validRange } from '../v6/collect';
 import { V6Provider } from '../v6/engine';
 import { measure, type Job } from '../v6/score';
 
@@ -20,6 +20,42 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe('live throughput preview', () => {
+  it('smooths a constant 20 Mbps delivered in one-second batches, without changing raw samples', () => {
+    const points = Array.from({ length: 21 }, (_, i) => ({ t: 500 * i, bytes: Math.floor(i / 2) * 2500000 }));
+    for (let i = 5; i <= points.length; i++) expect(previewMbps(points.slice(0, i))).toBe(20);
+    expect(points[5].bytes).toBe(points[4].bytes);
+    expect(points[6].bytes - points[5].bytes).toBe(2500000);
+  });
+  it('uses elapsed time, includes stalls and does not turn a short final flush into a peak', () => {
+    const points = [
+      { t: 0, bytes: 0 },
+      { t: 1000, bytes: 1000000 },
+      { t: 2500, bytes: 1000000 },
+    ];
+    expect(previewMbps(points)).toBe(2);
+    expect(previewMbps([...points, { t: 2501, bytes: 1016384 }])).toBeCloseTo(2.061536);
+    expect(
+      previewMbps([
+        { t: 0, bytes: 0 },
+        { t: 1, bytes: 16384 },
+      ]),
+    ).toBeNull();
+    expect(previewMbps([...points, { t: 3200, bytes: 1000000 }])).toBe(0);
+  });
+  it('never bridges invalid receiver reports or a new transfer', () => {
+    const points = [
+      { t: 0, bytes: 0 },
+      { t: 500, bytes: 1e6, valid: false },
+      { t: 1000, bytes: 5e6 },
+    ];
+    expect(previewMbps(points.slice(0, 2))).toBeNull();
+    expect(previewMbps(points)).toBeNull();
+    expect(previewMbps([...points, { t: 1500, bytes: 5.5e6 }])).toBe(8);
+    expect(previewMbps([{ t: 0, bytes: 0 }])).toBeNull();
+  });
 });
 
 describe('Quick data allocation', () => {

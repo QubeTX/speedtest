@@ -185,6 +185,7 @@ export class V6Provider implements SpeedTestProvider {
       emit({
         step,
         phase: 'discovering',
+        warmingUp: false,
         currentProvider: label(provider),
         serverName: null,
         // Show the other direction's qualified base reading between jobs.
@@ -219,7 +220,7 @@ export class V6Provider implements SpeedTestProvider {
       const owner = new AbortController(),
         end = () => owner.abort();
       signal.addEventListener('abort', end, { once: true });
-      emit({ phase: direction, serverName: target.machine });
+      emit({ phase: direction, serverName: target.machine, warmingUp: true });
       if (direction === 'upload') payload ??= makePayload(contract.maxRequestBytes);
       entry.startedMs = elapsed();
       const previous = refs.map(({ record: r }) => ({
@@ -238,11 +239,12 @@ export class V6Provider implements SpeedTestProvider {
           allowance,
           (rate, pct, n) => {
             active = n;
-            emit(
-              direction === 'download'
+            emit({
+              warmingUp: (pct / 100) * durationMs < contract.warmupMs,
+              ...(direction === 'download'
                 ? { downloadProgress: pct, downloadSpeed: rate }
-                : { uploadProgress: pct, uploadSpeed: rate },
-            );
+                : { uploadProgress: pct, uploadSpeed: rate }),
+            });
           },
           baseline,
           direction === 'upload' ? payload : undefined,
@@ -344,7 +346,7 @@ export class V6Provider implements SpeedTestProvider {
         await transfer(job);
       }
       // Give both directions their first confirmation before using spare
-      // time for a tie-break. Keep all confirmations out of the composite.
+      // time for a tie-break. A single check cannot replace the base rate.
       if (!deep && !signal.aborted) {
         const retry = extra.filter(
           (job) =>
@@ -422,6 +424,7 @@ export class V6Provider implements SpeedTestProvider {
     };
     emit({
       phase: 'complete',
+      warmingUp: false,
       ping: latency.ping,
       jitter: latency.jitter,
       downloadSpeed: download.sustainedMbps,

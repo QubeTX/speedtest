@@ -1,18 +1,22 @@
-# SpeedQX browser method 6.0
+# SpeedQX browser method 6.1
 
-Status is local candidate. [v5](../METHODOLOGY.md) remains reproducible. The question this test answers is how quickly this device can move application payload across the measured paths. A busy network, browser limitations, a slow route or an underpowered device can reduce the result. There is no direct measurement of access-line capacity.
+The recorded [6.0 guide](../src/services/v6/archive/guide-6.0.json) and [v5 method](../METHODOLOGY.md) remain available. The question this test answers is how quickly this device can move application payload across the measured paths. A busy network, browser limitations, a slow route or an underpowered device can reduce the result. There is no direct measurement of access-line capacity.
 
 ## What a result means
 
 | Main reading | Calculation | Minimum evidence |
 | --- | --- | --- |
-| Download and upload | For each network, sum eligible base payload bytes and elapsed milliseconds across passes. Divide bytes by milliseconds and multiply by 0.008 for decimal Mbps. Average those rates across distinct networks separately for each direction. | Four usable seconds and two intervals per transfer after warm-up, with evidence from every stream. |
+| Download and upload | For each network, sum eligible base payload bytes and elapsed milliseconds across passes. Divide bytes by milliseconds and multiply by 0.008 for decimal Mbps. Apply the Quick correction below when eligible, then average across distinct networks separately for each direction. | Four usable seconds and two intervals per transfer after warm-up, with evidence from every stream. |
 | Ping | Average the median idle HTTP round-trip time of each qualifying reference. | Five successful idle requests per reference. |
 | Jitter | For each reference calculate its interpolated idle p95 minus median, then average the differences. | Twenty successful idle requests per reference. |
 
 No source has a fixed preference. A 600 Mbps path and a 930 Mbps path produce 765 Mbps. Repeating the faster path cannot give it an extra vote. A fully observed stall still consumes time. An absent or invalid rate is null. Keep a measured zero. Do not replace a missing result with a legacy zero.
 
-Advanced shows source shares, route, direction, pass, exclusions, trace samples and the fastest repeatable speed. Two separate positive passes on the same route must differ by at most 10% of the larger. Keep the lower speed. If a third pass was necessary, keep the median only if a pair agrees. A high single spike cannot qualify. Each direction can have its own winner. Confirmations never enter the main average. A confirmed rate can be lower than the composite when only a slower path repeated.
+Quick normally uses the base pass. If it obtains one complete base pass followed by two complete checks on the same route, compare each pair using the larger rate as the denominator. When both checks differ from the first pass by **more than 20%** and differ from each other by **at most 20%**, use the median of those three rates as that network’s single vote. This applies equally to a slow start or a fast start. A single check, a different route, an interrupted pass or three widely separated rates cannot trigger the correction. Deep keeps its pooled base rates. The 20% threshold uses the same definition as the existing network disagreement warning. It is a reporting rule, not a confidence interval.
+
+Results flag spreads over 20% within a route or between network contributions. Advanced and exports identify any median and its inputs. Base totals (intervals, time and bytes) remain base-only for comparison with 6.0. Method 6.0 always used pooled base rates.
+
+Advanced shows source shares, route, direction, pass, exclusions, trace samples and the fastest repeatable speed. Two separate positive passes on the same route must differ by at most 10% of the larger. Keep the lower speed. If a third pass was necessary, keep the median only if a pair agrees. A high single spike cannot qualify. Each direction can have its own winner. The 10% confirmation rule remains independent of the Quick correction. A confirmed rate can be lower than the composite when only a slower path repeated.
 
 Geographic differences must stay out of jitter. Stable 10 and 50 ms paths give 30 ms ping and zero jitter. Loaded response time and change from idle use only matched reference medians, separately by direction. The load probes begin after ramp-up. HTTP failures are reported separately. HTTP RTT includes browser scheduling and server work. TCP minimum RTT and UDP loss are different measurements. No UDP packet-loss estimate is derived here.
 
@@ -43,6 +47,6 @@ During base passes, reserve 25% of the remaining budget for upload or 50% for do
 
 The [contract](../src/services/v6/contract.json) supplies limits. [Acquisition](../src/services/v6/collect.ts), [probes](../src/services/v6/probes.ts), [orchestration](../src/services/v6/engine.ts) and [scoring](../src/services/v6/score.ts) are independently testable. The [guide](../src/services/v6/guide.json) and [export](../src/services/v6/report.ts) describe the same method.
 
-Read result.v6 first. Its download and upload each have sustainedMbps, ceilingMbps, fastest and contributors. latency holds ping, jitter, references and matched changes under download and upload. Jobs carry optional traceIndex, startedMs, endedMs and exclusion reason. Live step.pass is per provider and direction. step.index is global and one-based. step.count can grow. Use actual interval speed, source, direction, elapsedMs, confirmedBytes and budgetBytes. Reset a live series at each job boundary. A missing interval is not evidence of a stall.
+Read result.v6 first. Its download and upload each have sustainedMbps, ceilingMbps, fastest and contributors. latency holds ping, jitter, references and matched changes under download and upload. Jobs carry optional traceIndex, startedMs, endedMs and exclusion reason. Live step.pass is per provider and direction. step.index is global and one-based. step.count can grow. Update the live estimate every sample from the last two seconds of contiguous counters, weighting by elapsed time and prorating the oldest interval. Require at least half a sample period. Show warm-up, use Mbps for live Auto, and keep the original intervals for Advanced. Display source, direction, elapsedMs, confirmedBytes and budgetBytes. Reset a live series at each job boundary. A missing interval is not evidence of a stall.
 
 Rebuild with `VITE_SQX_METHOD=5 npm run build` for rollback. Preserve archived v5 guides and reports. The app and CLI require separate contract qualification. The local combined candidate uses the redesigned views with the v6 engine. Physical-device trials, packet impairment and release review remain separate. See [evidence and rerun instructions](../evidence/v6/README.md).

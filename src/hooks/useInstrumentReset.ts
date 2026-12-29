@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { SpeedTestResult } from '../types/speedtest';
 
 const REWIND_MS = 420;
-const SETTLE_MS = 260;
+const SETTLE_MS = 360;
 
 interface Transition {
   stage: 'rewind' | 'settle';
@@ -15,12 +15,17 @@ export function useInstrumentReset(resetTest: () => void) {
   const busy = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   const heightAnimation = useRef<Animation | null>(null);
+  const previousKey = useRef<DOMRect>();
+  const previousMeters = useRef<DOMRect>();
   const [transition, setTransition] = useState<Transition | null>(null);
 
-  useEffect(() => () => {
-    clearTimeout(timer.current);
-    heightAnimation.current?.cancel();
-  }, []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      heightAnimation.current?.cancel();
+    },
+    [],
+  );
 
   useLayoutEffect(() => {
     if (transition?.stage !== 'settle') return;
@@ -47,18 +52,44 @@ export function useInstrumentReset(resetTest: () => void) {
       setTransition(null);
     };
 
-    if (typeof element.animate !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      typeof element.animate !== 'function' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       finish();
       return;
     }
 
-    const animation = element.animate(
-      [{ height: `${before}px` }, { height: `${after}px` }],
-      { duration: SETTLE_MS, easing: 'cubic-bezier(.22, 1, .36, 1)', fill: 'forwards' },
-    );
+    // Keep the action under the user's hand as it changes row and width
+    // on narrow screens. Measure before the outer height starts moving.
+    const options = { duration: SETTLE_MS, easing: 'cubic-bezier(.22, 1, .36, 1)' };
+    const move = (selector: string, old?: DOMRect, resize = false) => {
+      const node = element.querySelector<HTMLElement>(selector);
+      if (!node || !old) return;
+      const box = node.getBoundingClientRect();
+      const transform = `translate(${old.right - box.right}px, ${old.top - box.top}px)`;
+      return node.animate(
+        [
+          { transform, ...(resize && { width: old.width + 'px' }) },
+          { transform: 'translate(0,0)', ...(resize && { width: box.width + 'px' }) },
+        ],
+        options,
+      );
+    };
+    const key = move('.transport-key', previousKey.current, true);
+    const meters = move('.readings', previousMeters.current);
+    const animation = element.animate([{ height: `${before}px` }, { height: `${after}px` }], {
+      ...options,
+      fill: 'forwards',
+    });
     heightAnimation.current = animation;
     void animation.finished.then(finish, () => {});
-    return () => { disposed = true; animation.cancel(); };
+    return () => {
+      disposed = true;
+      animation.cancel();
+      key?.cancel();
+      meters?.cancel();
+    };
   }, [transition?.stage]);
 
   const beginReset = (result: SpeedTestResult) => {
@@ -75,7 +106,9 @@ export function useInstrumentReset(resetTest: () => void) {
     setTransition({ stage: 'rewind', result });
     resetTest();
     timer.current = setTimeout(() => {
-      setTransition(current => current ? { ...current, stage: 'settle' } : null);
+      previousKey.current = element.querySelector('.transport-key')?.getBoundingClientRect();
+      previousMeters.current = element.querySelector('.readings')?.getBoundingClientRect();
+      setTransition((current) => (current ? { ...current, stage: 'settle' } : null));
     }, REWIND_MS);
   };
 

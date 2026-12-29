@@ -2,7 +2,7 @@ import { memo, useLayoutEffect, useRef, useState } from 'react';
 import silver from './deck-silver.svg?raw';
 import graphite from './deck-graphite.svg?raw';
 import { useAppearance } from '../../presentation/Appearance';
-import { currentStep, instrumentText, rate, timing, timer, type Live } from '../../presentation/readings';
+import { currentStep, instrumentText, liveRate, timing, timer, type Live } from '../../presentation/readings';
 import type { SpeedUnit, TestPhase } from '../../types/speedtest';
 import { drive, type Signal } from './drive';
 
@@ -176,7 +176,7 @@ export default function TapeMechanism({
                   : screen === 'finishing'
                     ? 'Finishing…'
                     : title));
-  const live = channel === 0 ? timing(p.ping) : channel > 0 ? rate(value, unit) : null;
+  const live = channel === 0 ? timing(p.ping) : channel > 0 ? liveRate(value, unit) : null;
   const [whole, fraction] = live ? instrumentText(live.text).split('.') : [];
   const detail = channel > 0 || (screen === 'discovering' && p.step) ? source : '';
   const signal = useRef<Signal>({

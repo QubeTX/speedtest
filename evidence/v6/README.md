@@ -2,6 +2,19 @@
 
 Collected on one Apple Silicon Mac. These results qualify specific implementation choices. They do not establish an advantage over a public speed test, an accuracy guarantee for consumer devices, or accuracy under packet loss.
 
+## Loaded latency probes · December 29, 2026
+
+[48 local HTTP transfers](probe-impact.jsonl) tested whether concurrent latency requests alone could reproduce a large throughput drop. Run `node scripts/validate-v6-probes.mjs` to collect a new JSONL sample. Each browser ran ten-second transfers in off, on, on, off order for each direction and pace. Chromium, WebKit and Firefox ran concurrently with independent pacers. Each active arm used the normal two staggered probes and a simulated 117 ms idle baseline. Both servers added 117 ms per request.
+
+| Pace and direction | Mean Mbps without probes | Mean Mbps with probes |
+| --- | ---: | ---: |
+| 3 Mbps download | 2.996 | 2.994 |
+| 120 Mbps download | 104.078 | 104.126 |
+| 3 Mbps upload | 2.990 | 2.991 |
+| 120 Mbps upload | 68.988 | 68.740 |
+
+The pooled mean changed by under 0.1% for downloads and under 0.4% for uploads. The faster pacer is a ceiling. Request startup, the limited credit buffer, and the upload acknowledgment rule affect throughput. This comparison isolates the presence of probes in this fixture. It cannot exclude effects specific to an ISP, public server, radio or WebSocket path.
+
 ## Delayed upload
 
 The v5 sizing rule starts at 1 KiB. When replies take longer than the target request interval, the next request can remain at that size. A test can then count successful bytes perfectly while sending far too few. The v6 rule uses the observed time floor **only to size requests**. Two requests remain the default. High-delay HTTP uploads with a warmed baseline use four staggered requests with smaller target durations.

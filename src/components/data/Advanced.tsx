@@ -143,7 +143,7 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           <span>Composite {direction}</span>
           <strong>{rate(m.sustainedMbps)}</strong>
           <small>
-            {m.samples} intervals · {numberText(m.measuredMs / 1000)}&#160;s
+            {m.samples} base intervals · {numberText(m.measuredMs / 1000)}&#160;s
           </small>
         </div>
         <div>
@@ -161,6 +161,15 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           </small>
         </div>
       </div>
+      {m.contributors?.map(
+        (c) =>
+          c.medianOf && (
+            <p key={c.network}>
+              For {c.network}, SpeedQX used the median of {c.medianOf.map(rate).join(' / ')}. Both rechecks
+              differed from the first pass by over 20% and agreed within 20%.
+            </p>
+          ),
+      )}
       {networks.length > 0 && (
         <table className="sources">
           <thead>

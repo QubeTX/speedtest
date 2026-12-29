@@ -142,7 +142,7 @@ async function exercise(name, profile) {
     await tap('Copy report');
     const report = await page.evaluate(() => window.testReport);
     const { version, record } = JSON.parse(report.slice(report.indexOf('{')));
-    assert.equal(version, '6.0');
+    assert.equal(version, '6.1');
     assert.equal(record.upload.contributors.length, 2);
     assert.ok(record.upload.contributors.every((c) => c.weight === 0.5));
     assert.equal(record.consent, false);

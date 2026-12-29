@@ -71,6 +71,25 @@ export function makePayload(size: number) {
   return bytes;
 }
 
+// Presentation only. Weight by elapsed time, including stalls, and prorate
+// the oldest interval when the window cuts through it. Never bridge a gap.
+export function previewMbps(points: Trace['points']) {
+  let ms = 0,
+    bytes = 0;
+  const windowMs = 2000;
+  for (let i = points.length - 1; i > 0 && ms < windowMs; i--) {
+    const end = points[i],
+      start = points[i - 1];
+    const duration = end.t - start.t;
+    if (end.valid === false || start.valid === false || duration <= 0 || end.bytes < start.bytes) break;
+    const overlap = Math.min(duration, windowMs - ms);
+    bytes += (end.bytes - start.bytes) * (overlap / duration);
+    ms += overlap;
+  }
+  // A final timer flush can be just a few milliseconds after the last tick.
+  return ms >= contract.sampleMs / 2 ? (bytes * 0.008) / ms : null;
+}
+
 export async function collect(
   job: Job,
   target: Target,
@@ -139,7 +158,7 @@ export async function collect(
       ws && isUpload && reports.some((at) => at < 0 || performance.now() - at > contract.maxReportAgeMs);
     trace.points.push(stale ? { t, bytes, valid: false } : { t, bytes });
     live(
-      stale || prev.valid === false || !trace.confirmedLanes ? null : ((bytes - prev.bytes) * 0.008) / dt,
+      trace.confirmedLanes ? previewMbps(trace.points) : null,
       Math.min(100, (t / durationMs) * 100),
       bytes,
     );

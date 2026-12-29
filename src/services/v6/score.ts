@@ -152,6 +152,38 @@ export function confirm(rates: number[]) {
   return null;
 }
 
+type ScoredPass = { mbps: number; purpose: Purpose; complete: boolean };
+
+function varied(rates: number[]) {
+  return rates.length > 1 && Math.min(...rates) < (1 - contract.variationThreshold) * Math.max(...rates);
+}
+
+// Quick has one base pass per network. Correct an outlier in either direction
+// only with two complete, mutually consistent checks on that exact route.
+function recheckMedian(passes: Map<number, ScoredPass>) {
+  const first = passes.get(1),
+    second = passes.get(2),
+    third = passes.get(3);
+  if (
+    passes.size !== 3 ||
+    first?.purpose !== 'base' ||
+    second?.purpose !== 'confirm' ||
+    third?.purpose !== 'confirm' ||
+    !first.complete ||
+    !second.complete ||
+    !third.complete
+  )
+    return null;
+  const rates = [first.mbps, second.mbps, third.mbps];
+  if (
+    varied([second.mbps, third.mbps]) ||
+    !varied([first.mbps, second.mbps]) ||
+    !varied([first.mbps, third.mbps])
+  )
+    return null;
+  return { mbps: median(rates), rates };
+}
+
 export function scoreDirection(traces: Trace[], direction: Direction) {
   const groups = new Map<
     string,
@@ -160,7 +192,7 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
       ms: number;
       count: number;
       base: number[];
-      routes: Map<string, Map<number, number>>;
+      routes: Map<string, Map<number, ScoredPass>>;
       provider: Source;
     }
   >();
@@ -183,12 +215,12 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
       ms: 0,
       count: 0,
       base: [] as number[],
-      routes: new Map<string, Map<number, number>>(),
+      routes: new Map<string, Map<number, ScoredPass>>(),
       provider: t.provider,
     };
     if ([...group.routes.values()].some((passes) => passes.has(t.pass))) continue;
-    const repeats = group.routes.get(t.route) ?? new Map<number, number>();
-    repeats.set(t.pass, m.mbps);
+    const repeats = group.routes.get(t.route) ?? new Map<number, ScoredPass>();
+    repeats.set(t.pass, { mbps: m.mbps, purpose: t.purpose, complete: t.stopReason === 'complete' });
     group.routes.set(t.route, repeats);
     if (t.purpose === 'base') {
       group.bytes += m.bytes;
@@ -199,19 +231,27 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
     groups.set(key, group);
   }
   const networks = [...groups.entries()].filter(([, g]) => g.ms > 0).sort(([a], [b]) => a.localeCompare(b));
-  const contributors = networks.map(([network, g]) => ({
-    network,
-    provider: g.provider,
-    weight: 1 / networks.length,
-    mbps: (g.bytes * 0.008) / g.ms,
-    passes: g.base,
-    variation: spread(g.base),
-  }));
+  const contributors = networks.map(([network, g]) => {
+    const routes = [...g.routes.values()];
+    const correction = routes.length === 1 ? recheckMedian(routes[0]) : null;
+    const inconsistent = routes.some((passes) => varied([...passes.values()].map((p) => p.mbps)));
+    if (inconsistent) warnings.add(network + ' passes differed by over 20%');
+    return {
+      network,
+      provider: g.provider,
+      weight: 1 / networks.length,
+      mbps: correction?.mbps ?? (g.bytes * 0.008) / g.ms,
+      passes: g.base,
+      variation: spread(g.base),
+      inconsistent,
+      medianOf: correction?.rates,
+    };
+  });
   const rates = contributors.map((c) => c.mbps);
   const high = networks
     .flatMap(([network, g]) =>
       [...g.routes].flatMap(([route, passes]) => {
-        const runs = [...passes.entries()].sort(([a], [b]) => a - b).map(([, value]) => value);
+        const runs = [...passes.entries()].sort(([a], [b]) => a - b).map(([, value]) => value.mbps);
         const speed = confirm(runs);
         return speed === null ? [] : [{ network, provider: g.provider, route, runs, mbps: speed }];
       }),
@@ -221,12 +261,12 @@ export function scoreDirection(traces: Trace[], direction: Direction) {
   const sustainedMbps = average(rates);
   if (!networks.length) warnings.add('No qualifying transfer');
   if (networks.length === 1) warnings.add('One network measured');
-  if (rates.length > 1 && Math.min(...rates) < 0.8 * Math.max(...rates))
-    warnings.add('Network speeds differed by over 20%');
+  if (varied(rates)) warnings.add('Network speeds differed by over 20%');
   if (fastest && sustainedMbps !== null && fastest.mbps < sustainedMbps)
     warnings.add('Only a lower rate repeated consistently');
   return {
     sustainedMbps,
+    variable: varied(rates) || contributors.some((c) => c.inconsistent),
     ceilingMbps: fastest?.mbps ?? null,
     fastest,
     contributors,

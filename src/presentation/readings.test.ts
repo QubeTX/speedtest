@@ -3,6 +3,7 @@ import { initialProgress, type SpeedTestResult } from '../types/speedtest';
 import {
   currentStep,
   instrumentText,
+  liveRate,
   readResult,
   formatValue,
   intervals,
@@ -92,7 +93,7 @@ describe('instrument contract', () => {
   });
   it('selects matching limits, guide and active provider', () => {
     expect(createProvider('both')).toBeInstanceOf(USE_V6 ? V6Provider : V5Provider);
-    expect(guide.version).toContain(USE_V6 ? '6.0' : '5.0');
+    expect(guide.version).toContain(USE_V6 ? '6.1' : '5.0');
     expect(profiles.full.capMs).toBe(USE_V6 ? 600000 : 300000);
     expect(estimate('fast')).toBe(USE_V6 ? '40–60 sec' : 'Up to 90 sec');
   });
@@ -124,7 +125,11 @@ describe('instrument contract', () => {
       measurement: { ...record, upload: { ...record.upload, sustainedMbps: 42 } },
     };
     const current = report(result);
-    expect(current).toContain('method 6.0');
+    expect(current).toContain('method 6.1');
+    const prior = report({ ...result, methodologyVersion: '6.0' });
+    expect(prior).toContain('method 6.0');
+    expect(prior).toContain('Methodology 6.0');
+    expect(prior).not.toContain('variationThreshold');
     expect(current).toContain('Download 0.00025 Mbps');
     expect(current).toContain('Upload Unavailable');
     expect(current).toContain('download repeatable Unconfirmed');
@@ -138,6 +143,9 @@ describe('instrument contract', () => {
     expect(history).toContain('Upload speed: 42.0 Mbps');
   });
   it('keeps fractions and separates genuine zero from missing values', () => {
+    for (const n of [0, 0.262, 0.573, 9, 1000, null]) expect(liveRate(n, 'auto').unit).toBe('Mbps');
+    expect(liveRate(0.262, 'Kbps')).toEqual({ text: '262', unit: 'Kbps' });
+    expect(liveRate(1250, 'Gbps')).toEqual({ text: '1.25', unit: 'Gbps' });
     expect(formatValue(0, 'auto')).toBe('0 Mbps');
     expect(formatValue(0.00025, 'Gbps')).toBe('2.5e-7 Gbps');
     expect(formatValue(0.00025, 'Kbps')).toBe('0.25 Kbps');
@@ -158,6 +166,7 @@ describe('instrument contract', () => {
       value: 0,
       source: 'M-Lab · Pass 2',
     });
+    expect(currentStep({ ...p, warmingUp: true }).title).toBe('Download warm-up');
     p.step = { ...p.step!, index: 7, count: 7, pass: 3, purpose: 'confirm' };
     expect(currentStep({ ...p, downloadSpeed: null })).toMatchObject({
       key: 'A-7',
