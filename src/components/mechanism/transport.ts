@@ -127,3 +127,6 @@ export function move(position: number, velocity: number, dt: number) {
   const room = velocity >= 0 ? 1 - position : position;
   return clamp(position + velocity * dt * clamp(room * 2.4));
 }
+
+// Leave a few turns on the take-up hub so an upload-only run can move immediately.
+export const restPosition = 0.115;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useLayoutEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useSpeedTestContext } from '../store/SpeedTestContext';
 import { useInstrumentReset } from '../hooks/useInstrumentReset';
@@ -27,6 +27,45 @@ function clickSound() {
     /* Optional feedback must never affect the test. */
   }
 }
+// Each point is one collector update. Keep gaps blank and reset on a new step.
+function TransferHistory({ progress }: { progress: Live }) {
+  const [series, set] = useState<{ time: number; value: number | null }[]>([]);
+  const { value, direction, progress: percent } = currentStep(progress);
+  const time = progress.runData?.elapsedMs;
+  useLayoutEffect(() => {
+    if (!direction || time == null || percent === 0) return;
+    set((prev) => (prev[prev.length - 1]?.time === time ? prev : [...prev.slice(-27), { time, value }]));
+  }, [direction, time, value, percent]);
+  if (!direction || series.length === 0) return null;
+  const peak = Math.max(1, ...series.map((p) => p.value ?? 0));
+  const right = series[series.length - 1].time;
+  return (
+    <svg className="history" viewBox="0 0 322 42" aria-hidden="true">
+      <path
+        stroke="currentColor"
+        strokeWidth=".6"
+        opacity=".32"
+        d="M0 39H322 M0 21H322 M0 3H322"
+        strokeDasharray="2 4"
+      />
+      {series.map((p) =>
+        p.value === null ? null : (
+          <rect
+            key={p.time}
+            x={313 - (right - p.time) * 0.023}
+            y={38 - (p.value / peak) * 34}
+            width="8"
+            height={2 + (p.value / peak) * 34}
+            rx="1.6"
+            fill="currentColor"
+            opacity={p.time === right ? 1 : 0.6}
+          />
+        ),
+      )}
+    </svg>
+  );
+}
+
 export default function MainTestView() {
   const { phase, progress, result, settings, updateSettings, startTest, stopTest, resetTest, lastProfile } =
     useSpeedTestContext();
@@ -93,7 +132,10 @@ export default function MainTestView() {
                 className="advanced-key"
                 disabled={reset.resetting}
                 aria-haspopup="dialog"
-                onClick={() => setAdvanced(true)}
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setAdvanced(true);
+                }}
               >
                 <i />
                 Advanced
@@ -104,6 +146,11 @@ export default function MainTestView() {
             </div>
           ) : active ? (
             <div className="tracking">
+              {step && (
+                <strong className="mobile-stage">
+                  {phase === 'discovering' ? 'Connecting' : currentStep(progress).title}
+                </strong>
+              )}
               <p>
                 {step
                   ? 'Step ' + step.index + ' of ' + step.count + ' · ' + currentStep(progress).source
@@ -112,6 +159,7 @@ export default function MainTestView() {
                     : progress.currentProvider || 'Finding available networks'}
               </p>
               {step && progress.serverName && <small>{progress.serverName}</small>}
+              {step && <TransferHistory key={currentStep(progress).key} progress={progress} />}
               {runData && (
                 <>
                   <progress

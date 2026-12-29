@@ -963,3 +963,81 @@ dialog.advanced {
 .stage small {
   font-weight: 500;
 }
+
+.mobile-stage {
+  display: none;
+}
+.chart svg {
+  pointer-events: auto;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.strip b,
+.readings .glass {
+  font-variant-numeric: tabular-nums;
+}
+.dark .profiles input:checked + span {
+  background: #384145;
+}
+@media (max-width: 620px) {
+  .mobile-stage {
+    display: block;
+    font-weight: 600;
+    font-size: 18px;
+  }
+  .stage {
+    font-size: 3.15cqw;
+  }
+  .stage small {
+    font-size: 2.72cqw;
+  }
+  .strip {
+    gap: 1cqw;
+  }
+  .tracking progress {
+    margin: 13px 0 6px;
+  }
+}
+
+.history {
+  width: 100%;
+  height: 42px;
+  margin-top: 12px;
+  color: var(--accent);
+  overflow: hidden;
+}
+.tracking progress {
+  display: block;
+  height: 6px;
+  width: 100%;
+  background: var(--track);
+  border-radius: 10px;
+  border: 0;
+  overflow: hidden;
+  appearance: none;
+}
+.tracking progress::-webkit-progress-bar {
+  background: var(--track);
+}
+.tracking progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.tracking progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.tracking .history + progress {
+  margin-top: 10px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .history rect:last-child {
+    animation: rise 0.18s ease-out both;
+    transform-origin: center bottom;
+    transform-box: fill-box;
+  }
+  @keyframes rise {
+    from {
+      transform: scaleY(0.35);
+      opacity: 0.3;
+    }
+  }
+}

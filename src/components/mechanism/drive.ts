@@ -1,4 +1,4 @@
-import { clamp, ease, fq, lamp, move, numericLight, pose, route } from './transport';
+import { clamp, ease, fq, lamp, move, numericLight, pose, restPosition, route } from './transport';
 
 export type Signal = {
   key: string;
@@ -75,7 +75,7 @@ export function drive(
   const lamps = Array.from(element.querySelectorAll('.indicator')),
     bars = Array.from(element.querySelectorAll('.meter'));
   const shoe = element.querySelector('#shoe')!,
-    panel = element.closest('section')!;
+    panel = element.closest('section') ?? element;
   const start = performance.now(),
     origin = position.current;
   let raf = 0,
@@ -99,8 +99,9 @@ export function drive(
     const age = (now - switched) / 1000;
     const transfer = lit === 1 || lit === 2;
     const fresh = transfer && p.value !== null && p.value > 0 && now - p.received < 530;
-    if (p.rewind) position.current = steady ? 0 : origin * (1 - ease((now - start) / 406));
-    else if (p.ready) position.current = 0;
+    if (p.rewind)
+      position.current = steady ? restPosition : origin + (restPosition - origin) * ease((now - start) / 406);
+    else if (p.ready) position.current = restPosition;
     else if (!steady && fresh) {
       const direction = lit === 1 ? 1 : -1;
       const target = direction * (0.073 + 0.028 * clamp(Math.log10(1 + p.value!) / 3));

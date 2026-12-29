@@ -10,7 +10,8 @@ import type { Outcome, RunRecord, Trace } from '../services/v6/score';
 
 type Value = number | null;
 export type Live = SpeedTestProgress;
-export type PassTrace = MeasurementTrace & Partial<Pick<Trace, 'pass' | 'purpose' | 'reason' | 'maxGapMs'>>;
+export type PassTrace = MeasurementTrace &
+  Partial<Pick<Trace, 'pass' | 'purpose' | 'reason' | 'maxGapMs' | 'route'>>;
 type Estimate = DirectionEstimate & Partial<Pick<RunRecord[Direction], 'contributors' | 'fastest' | 'tied'>>;
 export type RecordView = Omit<MeasurementSummary, Direction | 'traces'> &
   Record<Direction, Estimate> & {

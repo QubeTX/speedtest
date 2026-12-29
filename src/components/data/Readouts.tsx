@@ -45,7 +45,7 @@ export default function Readouts({ values, unit }: { values?: (number | null)[];
   const [explain, set] = useState<number | null>(null);
   return (
     <>
-      <div className="readings v5-metrics" role="group" aria-label="Composite results">
+      <div className="readings" role="group" aria-label="Composite results">
         {labels.map((label, i) => {
           const value = values?.[i] ?? null;
           const reading = i < 2 ? rate(value, unit) : timing(value);
@@ -53,7 +53,10 @@ export default function Readouts({ values, unit }: { values?: (number | null)[];
           return (
             <button
               key={label}
-              onClick={() => set(i)}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                set(i);
+              }}
               aria-haspopup="dialog"
               aria-label={label.toLowerCase() + ', ' + word + '. Show metric explanation'}
             >

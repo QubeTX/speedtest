@@ -2,11 +2,11 @@
 
 A responsive cassette instrument for network measurement, built with React and TypeScript. Live at [speedqx.com](https://speedqx.com).
 
-Makira and Gail Rock typography, soft neutral surfaces and grouped readings connect the website to the iPhone app. The cassette follows the original iOS silhouette: a rounded blue-gray body, one darker window and two prominent reels. Restrained geometry and a broad black transport control keep the web instrument simple and recognizable.
+The graphite and silver instruments follow the system theme by default. Positive transfer intervals move the tape, while a measured zero stops it. The live screen shows the stage and pass. Advanced opens a separate inspector for recorded samples. Settings has a data limit dial. The example on the Method page uses fixed data and runs locally.
 
-## Browser measurement candidate
+## Browser measurement
 
-This branch selects [method v6](docs/METHODOLOGY-v6.md). One download, one upload, one ping and one jitter reading summarize the eligible paths tested on this device. Inspect Advanced for contributing networks, shares, verified repeats, missing readings and response times under load. Declining M-Lab prevents discovery as well as transfers.
+The website selects [method v6](docs/METHODOLOGY-v6.md). One download, one upload, one ping and one jitter reading summarize the eligible paths tested on this device. Inspect Advanced for contributing networks, shares, verified repeats, missing readings and response times under load. Declining M-Lab prevents discovery as well as transfers.
 
 Quick targets about a minute and has limits of 90 seconds and 5 GB. Deep repeats in reverse order, checks unstable paths and has limits of ten minutes and 20 GB. Smaller payload budgets, interrupted runs and unavailable networks can leave readings incomplete. The limits exclude protocol overhead. See [local evidence and outstanding checks](evidence/v6/README.md).
 

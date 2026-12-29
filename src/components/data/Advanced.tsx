@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type PointerEvent } from 'react';
 import { Dialog, Options } from '../../presentation/Controls';
 import {
   bytes,
@@ -38,6 +38,14 @@ function Chart({ trace, unit }: { trace: PassTrace; unit: SpeedUnit }) {
     duration = Math.max(1, ...samples.map((s) => s.t));
   const x = (s: typeof sample) => (s.t / duration) * 600,
     y = (s: typeof sample) => 144 - (136 * s.mbps) / max;
+  // The chart uses elapsed time. Scrubbing picks a real observation even across a gap.
+  function inspect(event: PointerEvent<SVGSVGElement>) {
+    const box = event.currentTarget.getBoundingClientRect();
+    const time = (duration * (((event.clientX - box.left) / box.width) * 610 - 5)) / 600;
+    set(
+      samples.reduce((best, s, i) => (Math.abs(s.t - time) < Math.abs(samples[best].t - time) ? i : best), 0),
+    );
+  }
   const point = (s: typeof sample) => x(s) + ' ' + y(s);
   const path = samples
     .map((s, i) => (i && s.index === samples[i - 1].index + 1 ? 'L' : 'M') + point(s))
@@ -53,7 +61,17 @@ function Chart({ trace, unit }: { trace: PassTrace; unit: SpeedUnit }) {
         <span>Transfer speed</span>
         <strong>{label}</strong>
       </div>
-      <svg viewBox="-5 0 610 154" aria-hidden="true">
+      <svg
+        viewBox="-5 0 610 154"
+        aria-hidden="true"
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          inspect(e);
+        }}
+        onPointerMove={(e) => {
+          if (e.currentTarget.hasPointerCapture(e.pointerId)) inspect(e);
+        }}
+      >
         <rect
           x="0"
           y="0"
@@ -101,7 +119,8 @@ function Chart({ trace, unit }: { trace: PassTrace; unit: SpeedUnit }) {
 function DirectionView({ run, direction, unit }: { run: RecordView; direction: Direction; unit: SpeedUnit }) {
   const m = run[direction],
     traces = run.traces.filter((t) => t.direction === direction);
-  const [provider, select] = useState(traces[0]?.provider);
+  const [provider, select] = useState(m.contributors?.[0]?.provider ?? traces[0]?.provider);
+  const selected = m.contributors?.find((c) => c.provider === provider);
   const passes = traces.filter((t) => t.provider === provider);
   const [pass, choose] = useState(0),
     trace = passes[pass];
@@ -116,7 +135,7 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           <span>Composite {direction}</span>
           <strong>{rate(m.sustainedMbps)}</strong>
           <small>
-            {m.samples} qualifying intervals · {numberText(m.measuredMs / 1000)} s
+            {m.samples} intervals · {numberText(m.measuredMs / 1000)}&#160;s
           </small>
         </div>
         <div>
@@ -180,10 +199,18 @@ function DirectionView({ run, direction, unit }: { run: RecordView; direction: D
           <Chart key={provider + '-' + pass} trace={trace} unit={unit} />
           <p>
             {source(provider)} · {trace.streams} {trace.streams === 1 ? 'stream' : 'streams'} ·{' '}
-            {trace.transport.toUpperCase()} · {stopLabels[trace.stopReason]}{' '}
+            {trace.transport.toUpperCase()} ·{' '}
+            {trace.stopReason === 'complete' ? 'Pass complete' : stopLabels[trace.stopReason]}{' '}
             {trace.integrityError || trace.reason}
+            {trace.route && <> · {trace.route}</>}
+            {trace.maxGapMs != null && <> · Longest interval {ms(trace.maxGapMs)}</>}
           </p>
         </>
+      )}
+      {selected?.variation && (
+        <p>
+          Base passes · {rate(selected.variation.lower)} to {rate(selected.variation.upper)}
+        </p>
       )}
       {m.repeatability && (
         <p>
@@ -313,9 +340,11 @@ export default function Advanced({
           {bytes(run.bytesTransferred)} confirmed · {bytes(run.budgetBytes)} of {bytes(run.byteLimit)} used or
           reserved. Network overhead is extra.
         </p>
-        {result.warnings?.map((w, i) => (
-          <p key={i}>{JSON.parse(diagnosticJson(w))}</p>
-        ))}
+        {result.warnings
+          ?.filter((w) => !directions.some((d) => run[d].warnings.some((reason) => w === d + ': ' + reason)))
+          .map((w, i) => (
+            <p key={i}>{JSON.parse(diagnosticJson(w))}</p>
+          ))}
         <div className="export">
           <button onClick={copy}>Copy report</button>
           <button onClick={download}>Download report</button>

@@ -1,3 +1,4 @@
+import { restPosition } from '../components/mechanism/transport';
 import {
   createContext,
   useCallback,
@@ -34,7 +35,7 @@ function useAppearanceState() {
   const systemDark = useMedia('(prefers-color-scheme: dark)');
   const reduced = useMedia('(prefers-reduced-motion: reduce)');
   const [hidden, setHidden] = useState(document.hidden);
-  const position = useRef(0);
+  const position = useRef(restPosition);
   const seed = useRef((Math.random() * 4294967296) >>> 0);
   useEffect(() => {
     const sync = () => setHidden(document.hidden);
