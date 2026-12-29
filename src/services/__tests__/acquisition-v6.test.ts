@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { RunBudget } from '../acquisition-v5';
 import { Allowance, collect, nextUpload, validRange } from '../v6/collect';
+import { V6Provider } from '../v6/engine';
 import { measure, type Job } from '../v6/score';
 
 let run: RunBudget;
@@ -18,6 +19,62 @@ afterEach(() => {
   run.dispose();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe('Quick data allocation', () => {
+  it.each([
+    ['unavailable', 62_500_000],
+    ['rate-limited', 62_500_000],
+    ['available', 31_250_000],
+  ] as const)(
+    'reserves data only for a usable later download when Clouvider is %s',
+    async (alternate, firstUpload) => {
+      vi.stubGlobal('document', Object.assign(new EventTarget(), { hidden: false }));
+      vi.stubGlobal('window', new EventTarget());
+      vi.stubGlobal('navigator', {});
+      vi.spyOn(Math, 'random').mockReturnValue(0.75); // Cloudflare first
+      const chunk = new Uint8Array(8_000_000);
+      let offered = 0;
+      vi.stubGlobal('fetch', async (input: URL | string, init: RequestInit) => {
+        const url = new URL(input);
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        if (init.method === 'HEAD')
+          return new Response(null, { status: alternate === 'unavailable' ? 503 : 200 });
+        if (url.hostname.endsWith('.clouvider.net') && alternate === 'rate-limited')
+          return new Response(null, { status: 429 });
+        if (init.method === 'POST') {
+          offered += (init.body as Uint8Array).byteLength;
+          return new Response(null, { status: 204 });
+        }
+        const n = Number(url.searchParams.get('bytes')) || Number(url.searchParams.get('ckSize')) * 1048576;
+        if (!n) return new Response(null);
+        return new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(chunk.subarray(0, n));
+              controller.close();
+            },
+          }),
+          { headers: { 'Content-Length': String(n) } },
+        );
+      });
+      const pending = new V6Provider({ maxBytes: 250_000_000, consent: false }).start(() => {});
+      await vi.advanceTimersByTimeAsync(10_000);
+      const record = (await pending).v6!;
+      const [down, up] = record.traces;
+      expect(down.points[down.points.length - 1].bytes).toBe(187_500_000);
+      expect(up.offeredBytes).toBe(firstUpload);
+      expect(up.points[up.points.length - 1].bytes).toBe(firstUpload);
+      expect(record.traces).toHaveLength(alternate === 'available' ? 4 : 2);
+      expect(offered).toBe(record.traces.reduce((sum, trace) => sum + trace.offeredBytes, 0));
+      expect(record.budgetBytes).toBe(250_000_000);
+      expect(record.bytesTransferred).toBe(250_000_000);
+      expect(record.stopReason).toBe('byte-limit');
+      expect(record.download.sustainedMbps).toBeNull();
+      expect(record.upload.sustainedMbps).toBeNull();
+    },
+  );
 });
 
 describe('HTTP accounting', () => {

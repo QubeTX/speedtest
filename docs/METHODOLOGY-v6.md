@@ -35,7 +35,7 @@ On [M-Lab MSAK](https://www.measurementlab.net/tests/msak/) and [NDT7](https://w
 
 The HTTP references are Cloudflare and LibreSpeed on Clouvider. Deep can add CacheFly, Vultr and a validated Netflix endpoint for downloads. These paths can disagree or fail browser access checks. Netflix and Cloudflare measurements can overlap public comparison sites. Any contacted service can see the client's public IP. Supplemental service availability and permission to sustain traffic need review before release.
 
-Reserve some of the remaining budget for the opposite direction until it qualifies. Upload bytes count against the cap at dispatch and toward the measured counter after confirmation. The last allocation can finish within its transfer deadline. Budgets cover synthetic payload. In-flight frames, request overhead, probes and third-party diagnostics can add network usage. A limit too small to support the warm-up and measurement can produce a partial result.
+During base passes, reserve 25% of the remaining budget for upload or 50% for download only while that direction lacks a qualifying reading and has another eligible base pass, including a possible Quick fallback. Upload bytes count against the cap at dispatch and toward the measured counter after confirmation. The last allocation can finish within its transfer deadline. Budgets cover synthetic payload. In-flight frames, request overhead, probes and third-party diagnostics can add network usage. A limit too small to support the warm-up and measurement can produce a partial result.
 
 ## Implementation and integration
 

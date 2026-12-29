@@ -135,9 +135,15 @@ export class V6Provider implements SpeedTestProvider {
       } else blocked.set(provider, message);
       warnings.add(label(provider) + ': ' + message);
     };
+    const rateLimited = (key: Source) =>
+      (key === 'cloudflare' && refs[0].rateLimited) || (key === 'librespeed' && refs[1]?.rateLimited);
+    const canAttempt = ({ provider, direction }: Job) =>
+      !blocked.has(provider) &&
+      !rateLimited(provider) &&
+      (!mlab(provider) || canUseMLab()) &&
+      (!targets.has(provider) || !!targets.get(provider)?.[direction]);
     const discover = async (key: Source, duration: number) => {
-      if (key === 'cloudflare' && refs[0].rateLimited) refuse(key, 'HTTP 429');
-      if (key === 'librespeed' && refs[1]?.rateLimited) refuse(key, 'HTTP 429');
+      if (rateLimited(key)) refuse(key, 'HTTP 429');
       if (signal.aborted || blocked.has(key)) return;
       if (mlab(key) && !canUseMLab()) {
         refuse(key, 'Consent unavailable');
@@ -162,7 +168,7 @@ export class V6Provider implements SpeedTestProvider {
         if (!signal.aborted) refuse(key, String(e).includes('429') ? 'HTTP 429' : 'Discovery unavailable');
       }
     };
-    async function transfer(job: Job) {
+    async function transfer(job: Job, upcomingBase: readonly Job[] = []) {
       if (signal.aborted) return;
       if (run.used >= run.limit) {
         run.stop('byte-limit');
@@ -192,10 +198,11 @@ export class V6Provider implements SpeedTestProvider {
         return;
       }
       const remaining = run.limit - run.used;
-      // Protect a first opportunity in both directions, even on fast downloads.
+      // Only hold data for an unmeasured direction that can still use it.
       const other = direction === 'download' ? 'upload' : 'download';
       const reserve =
-        purpose === 'base' && !traces.some((t) => t.direction === other && measure(t).mbps !== null)
+        !traces.some((t) => t.direction === other && measure(t).mbps !== null) &&
+        upcomingBase.some((next) => next.direction === other && canAttempt(next))
           ? Math.ceil(remaining * (direction === 'download' ? 0.25 : 0.5))
           : 0;
       const allowance = new Allowance(run, remaining - reserve);
@@ -288,22 +295,19 @@ export class V6Provider implements SpeedTestProvider {
       const reverse = Math.random() < 0.5;
       // Never let a group of download-only routes precede the first upload.
       const base = planBase(sources, deep, reverse);
-      total = base.length;
-      for (const job of base) {
-        if (signal.aborted) break;
-        await transfer(job);
-      }
-      // When MSAK discovery succeeded but a direction failed, try the
-      // already-probed HTTP alternate once, inside the same time/data budget.
-      if (!deep && second && libre && !signal.aborted) {
-        const fallback = planBase(['librespeed'], false, false).filter(
-          (j) => scoreDirection(traces, j.direction).contributors.length < 2,
-        );
-        total += fallback.length;
-        for (const job of fallback) {
+      const alternate = !deep && second && libre ? planBase(['librespeed'], false, false) : [];
+      const runBase = async (plan: Job[], fallback: Job[] = []) => {
+        total += plan.length;
+        for (const [index, job] of plan.entries()) {
           if (signal.aborted) break;
-          await transfer(job);
+          await transfer(job, plan.slice(index + 1).concat(fallback));
         }
+      };
+      await runBase(base, alternate);
+      // An unmeasured direction always qualifies for the alternate. Decide
+      // which jobs actually run only after the main providers have finished.
+      if (alternate.length && !signal.aborted) {
+        await runBase(alternate.filter((j) => scoreDirection(traces, j.direction).contributors.length < 2));
       }
       const extra = confirmations(traces, deep);
       if (deep && canUseMLab() && !blocked.has('ndt7'))
