@@ -78,6 +78,8 @@ try {
           return Array.from(nodes, (node) => node.getBoundingClientRect().x);
         });
       await page.waitForSelector('.live .fraction');
+      assert.equal(await page.locator('.live > span').textContent(), 'Mbps');
+      assert.equal(await page.locator('.glass small').first().textContent(), 'Mbps');
       await page.evaluate(() => document.fonts.ready);
       const initial = await anchors();
       assert.equal(initial.length, 11);
@@ -126,6 +128,15 @@ try {
         assert.equal(await dialog.isVisible(), false);
       }
       await page.getByRole('button', { name: 'new test speed test', exact: true }).click();
+      // Sample on animation frames. Locator backoff can skip the full transition.
+      await page.waitForFunction(
+        () => !!document.querySelector('.actions[data-reset="settle"] .transport-key [data-glyph]'),
+        undefined,
+        { polling: 'raf', timeout: 3000 },
+      );
+      await page.getByRole('button', { name: 'start speed test', exact: true }).waitFor();
+      assert.equal(await page.locator('.morph-text [data-glyph]').count(), 0);
+      await fits();
       await page.getByRole('button', { name: 'start speed test', exact: true }).click();
       await page.getByRole('button', { name: 'stop speed test', exact: true }).click();
       await page.getByText('Test stopped', { exact: true }).waitFor();
@@ -164,6 +175,7 @@ try {
       await page.getByRole('button', { name: 'stop speed test', exact: true }).click();
       await page.getByRole('button', { name: 'new test speed test', exact: true }).waitFor();
       await page.getByRole('button', { name: 'new test speed test', exact: true }).click();
+      assert.equal(await page.locator('.actions[data-reset], .morph-text [data-glyph]').count(), 0);
       await page.evaluate(() => {
         window.fetch = async () => new Response(null, { status: 429 });
       });

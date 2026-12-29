@@ -97,6 +97,10 @@ export function readResult(result: SpeedTestResult | null) {
     (record.stopReason === 'failed' || record.stopReason === 'complete') &&
     !limited;
   const partial = record.stopReason !== 'complete' || missing.length > 0;
+  const variable = (['download', 'upload'] as const).filter((d) => result.v6?.[d].variable);
+  const passConflict = variable.some((d) => result.v6?.[d].contributors.some((c) => c.inconsistent));
+  const readings =
+    variable.length === 2 ? 'Download and upload' : variable[0] === 'download' ? 'Download' : 'Upload';
   function explain(run: RecordView) {
     if (!partial) return '';
     if (failed) {
@@ -125,6 +129,11 @@ export function readResult(result: SpeedTestResult | null) {
         ? 'Limited results'
         : stopLabels[record.stopReason],
     partial,
+    variation: variable.length
+      ? passConflict
+        ? readings + ' varied by over 20%. See Advanced.'
+        : 'Speeds differed by over 20% across networks.'
+      : '',
   };
 }
 export function numberText(value: number) {
@@ -149,6 +158,10 @@ export function rate(value: Value, preference: SpeedUnit = 'auto') {
       : preference;
   const scale = unit === 'Kbps' ? 1000 : unit === 'Gbps' ? 0.001 : 1;
   return { text: value === null ? 'Unavailable' : numberText(value * scale), unit };
+}
+// Keep Auto on one scale throughout a run. Explicit preferences still win.
+export function liveRate(value: Value, preference: SpeedUnit) {
+  return rate(value, preference === 'auto' ? 'Mbps' : preference);
 }
 export function timing(value: Value) {
   return { text: value === null ? 'Unavailable' : numberText(value), unit: 'ms' };
@@ -182,7 +195,12 @@ export function currentStep(p: Live) {
     direction,
     value,
     progress,
-    title: purpose + ' ' + direction,
+    title:
+      valid && p.warmingUp
+        ? direction === 'download'
+          ? 'Download warm-up'
+          : 'Upload warm-up'
+        : purpose + ' ' + direction,
     source: p.currentProvider + (step ? ' · Pass ' + step.pass : ''),
   };
 }

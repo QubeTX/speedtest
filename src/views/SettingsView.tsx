@@ -218,7 +218,12 @@ export default function SettingsView() {
         </div>
         <Dial index={index} change={set} defaultName={'Profile default, ' + cap} />
       </section>
-      <Row title="Speed units" icon="units" description="Auto picks a unit to fit the reading." choices>
+      <Row
+        title="Speed units"
+        icon="units"
+        description="Auto uses Mbps during the test and picks a unit for each result."
+        choices
+      >
         <Options
           label="Speed units"
           options={['Auto', ...units.slice(1)]}

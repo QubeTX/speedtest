@@ -150,6 +150,33 @@ describe('v6 orchestration and report', () => {
     expect(r.download.ceilingMbps).toBe(20);
     expect(r.download.sustainedMbps).toBe(20);
   });
+  it('replays a slow start followed by two much faster downloads on the same route', async () => {
+    mock.adjust = (t) => {
+      if (t.direction !== 'download') return;
+      // De-identified post-warm-up payload totals and elapsed times.
+      const [bytes, ms] =
+        t.provider === 'cloudflare'
+          ? [1682411, 7998.9]
+          : [
+              [3401728, 8000.7],
+              [88080384, 6002.5],
+              [104071168, 5994.6],
+            ][t.pass - 1];
+      t.points = Array.from({ length: 17 }, (_, i) => ({
+        t: 2000 + (ms * i) / 16,
+        bytes: Math.floor((bytes * i) / 16),
+      }));
+      t.points.unshift({ t: 0, bytes: 0 });
+    };
+    const { r, result } = await exercise({ consent: true });
+    expect(r.download.contributors.map((c) => c.weight)).toEqual([0.5, 0.5]);
+    expect(r.download.contributors[1].passes[0]).toBeCloseTo(3.4);
+    expect(r.download.sustainedMbps).toBeCloseTo(59.54);
+    expect(r.download.variable).toBe(true);
+    expect(r.download.ceilingMbps).toBeNull();
+    expect(result.downloadSpeed).toBe(r.download.sustainedMbps);
+    expect(formatV6Result(result)).toContain('Median of 3.40 Mbps / 117.39 Mbps / 138.89 Mbps');
+  });
   it('never promotes a spike when all three passes disagree', async () => {
     mock.adjust = (t) => t.points.forEach((p) => (p.bytes *= t.pass));
     const { r } = await exercise();

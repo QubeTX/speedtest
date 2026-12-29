@@ -1,5 +1,13 @@
 import { memo, useState } from 'react';
-import { formatValue, instrumentText, labels, rate, timing, type Live } from '../../presentation/readings';
+import {
+  formatValue,
+  instrumentText,
+  labels,
+  liveRate,
+  rate,
+  timing,
+  type Live,
+} from '../../presentation/readings';
 import { comparison, usBenchmark } from '../../presentation/benchmarks';
 import type { SpeedUnit } from '../../types/speedtest';
 import { Dialog } from '../../presentation/Controls';
@@ -114,10 +122,12 @@ export default function Readouts({
       <div className="readings" role="group" aria-label={live ? 'Live readings' : 'Composite results'}>
         {labels.map((label, i) => {
           const value = values?.[i] ?? preview?.[i] ?? null;
-          const reading = i < 2 ? rate(value, unit) : timing(value);
+          const reading = i < 2 ? (live ? liveRate : rate)(value, unit) : timing(value);
+          const updating = live?.phase === (i === 0 ? 'download' : i === 1 ? 'upload' : 'latency');
+          const state = updating ? 'Live' : i < 2 ? 'Avg' : 'Idle';
           const word =
             value !== null
-              ? (live ? 'Live ' : '') + reading.text + ' ' + reading.unit
+              ? (live ? state + ' ' : '') + reading.text + ' ' + reading.unit
               : values
                 ? 'Unavailable'
                 : 'Pending';
@@ -135,7 +145,7 @@ export default function Readouts({
               <span className="legend">
                 {label}
                 {values && value === null && <em>No reading</em>}
-                {live && value !== null && <em>Live</em>}
+                {live && value !== null && <em>{state}</em>}
                 <span aria-hidden="true">i</span>
               </span>
               <span className="glass">

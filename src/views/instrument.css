@@ -75,6 +75,46 @@ main {
   font-size: clamp(27px, 2.6vw, 36px);
   text-wrap: balance;
 }
+.morph-text {
+  display: block;
+  position: relative;
+}
+.morph-text > span {
+  display: block;
+}
+.morph-text [data-glyph] {
+  position: absolute;
+  white-space: pre;
+  pointer-events: none;
+}
+.morph-text [data-glyph]::before {
+  content: attr(data-glyph);
+}
+/* The heading and transport key stay continuous as the controls change. */
+@media (prefers-reduced-motion: no-preference) {
+  .actions[data-reset="rewind"] .finished {
+    animation: panel-out 200ms 210ms ease-in both;
+  }
+  .actions[data-reset="settle"] .transport-key {
+    justify-self: end;
+    z-index: 1;
+  }
+  .actions[data-reset="settle"] :is(.profiles, .test-options) {
+    animation: panel-in 240ms 100ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+}
+@keyframes panel-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
 .profiles {
   border: 0;
   margin: 0;

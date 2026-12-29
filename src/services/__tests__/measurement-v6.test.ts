@@ -89,6 +89,47 @@ describe('v6 payload and time', () => {
     expect(scoreDirection([b, { ...confirmB, route: 'other' }], 'download').fastest).toBeNull();
     expect(scoreDirection([confirmB], 'download').sustainedMbps).toBeNull();
   });
+  it('corrects unusually high and low first passes symmetrically without relaxing repeatability', () => {
+    for (const first of [3, 350]) {
+      const passes = [
+        trace('msak', first),
+        { ...trace('msak', 117, 2), purpose: 'confirm' as const },
+        { ...trace('msak', 139, 3), purpose: 'confirm' as const },
+      ];
+      for (const order of [passes, [...passes].reverse()]) {
+        const r = scoreDirection([...order, trace('cloudflare', 2)], 'download');
+        expect(r.variable).toBe(true);
+        expect(r.sustainedMbps).toBe(((first === 3 ? 117 : 139) + 2) / 2);
+        expect(r.contributors[1]).toMatchObject({
+          weight: 0.5,
+          passes: [first],
+          medianOf: [first, 117, 139],
+        });
+        expect(r.fastest).toBeNull();
+      }
+    }
+  });
+  it('keeps the base on one spike, a split pair, a different route, or an incomplete recheck', () => {
+    const first = trace('msak', 12);
+    const second = { ...trace('msak', 100, 2), purpose: 'confirm' as const };
+    const third = { ...trace('msak', 80, 3), purpose: 'confirm' as const };
+    for (const last of [
+      [],
+      [second],
+      [{ ...third, route: 'elsewhere' }],
+      [{ ...third, stopReason: 'byte-limit' as const }],
+      [{ ...third, stopReason: 'failed' as const }],
+      [{ ...third, purpose: 'diagnostic' as const }],
+      [{ ...trace('msak', 79, 3), purpose: 'confirm' as const }],
+    ]) {
+      const r = scoreDirection([first, second, ...last], 'download');
+      expect(r.sustainedMbps).toBe(12);
+      expect(r.contributors[0].medianOf).toBeUndefined();
+      expect(r.variable).toBe(true);
+    }
+    expect(scoreDirection([first, second, third], 'download').sustainedMbps).toBe(80);
+    expect(scoreDirection([trace('msak', 64), second, third], 'download').sustainedMbps).toBe(64);
+  });
   it('pools base bytes and time within a network without increasing its vote', () => {
     const r = scoreDirection(
       [trace('cloudflare', 100, 1, 6), trace('cloudflare', 10, 2, 10), trace('msak', 200)],

@@ -1,5 +1,5 @@
 {
-  "version": "Methodology 6.0",
+  "version": "Methodology 6.1",
   "title": "How SpeedQX measures your connection",
   "lead": "Each reading describes what this device can do over the paths tested. Open Advanced to see which measurements contributed.",
   "sections": [
@@ -7,7 +7,9 @@
       "title": "Download and upload",
       "paragraphs": [
         "We skip the first two seconds of each transfer, then count delivered data over actual time. Stalls count. Each direction needs at least four usable seconds. For uploads we use successful requests to a supported receiver or the receiver’s own byte reports.",
-        "Each qualifying network gets an equal share of the result. A network tested more than once contributes its total measured data divided by its measured time. Extra confirmation attempts and the single stream diagnostic do not affect the average."
+        "Each network gets one equal share. We divide the data delivered during its base passes by their measured time. The single-stream diagnostic stays separate.",
+        "Quick can correct a first pass that was unusually slow or fast. Two complete rechecks on the same route must agree within 20% and each must differ from the completed first pass by more than 20%. We then use the middle of the three rates for that network. We compare each pair against its larger rate.",
+        "Live speeds cover up to the last two seconds of each pass. Auto keeps them in Mbps. Advanced shows the original half-second readings, including warm-up."
       ]
     },
     {

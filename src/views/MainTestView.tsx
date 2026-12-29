@@ -6,6 +6,7 @@ import { bytes, currentStep, instrumentText, readResult, type Live } from '../pr
 import { profiles, estimate } from '../presentation/method';
 import { Dialog, Icon, policy } from '../presentation/Controls';
 import TapeMechanism from '../components/mechanism/TapeMechanism';
+import MorphText from '../presentation/MorphText';
 import Readouts from '../components/data/Readouts';
 import Advanced from '../components/data/Advanced';
 
@@ -139,19 +140,20 @@ export default function MainTestView() {
     if (result && !summary?.failed) reset.beginReset(result);
     else void startTest(profile);
   };
-  const handle = reset.resetting
-    ? 'Rewinding'
-    : active
-      ? stopping
-        ? 'Stopping…'
-        : 'Stop'
-      : summary?.failed
-        ? 'Retry test'
-        : display
-          ? 'New test'
-          : phase === 'error'
-            ? 'Retry'
-            : 'Start test';
+  const handle =
+    reset.resetStage === 'rewind'
+      ? 'Rewinding'
+      : active
+        ? stopping
+          ? 'Stopping…'
+          : 'Stop'
+        : summary?.failed
+          ? 'Retry test'
+          : display
+            ? 'New test'
+            : phase === 'error'
+              ? 'Retry'
+              : 'Start test';
   return (
     <section ref={reset.instrumentRef} className="test-page arrive" aria-label="Speed test">
       <div className="console">
@@ -165,15 +167,17 @@ export default function MainTestView() {
           stopped={!!run && run.stopReason !== 'complete'}
           stopping={active && stopping}
         />
-        <div className="actions">
+        <div className="actions" data-reset={reset.resetStage}>
           <h1>
-            {summary?.failed
-              ? 'No readings'
-              : display
-                ? 'Test results'
-                : active
-                  ? label + ' test'
-                  : 'Internet speed test'}
+            <MorphText>
+              {summary?.failed
+                ? 'No readings'
+                : display
+                  ? 'Test results'
+                  : active
+                    ? label + ' test'
+                    : 'Internet speed test'}
+            </MorphText>
           </h1>
           {display && summary && run ? (
             <div className="finished">
@@ -199,6 +203,7 @@ export default function MainTestView() {
                   )}
                 </p>
               )}
+              {summary.variation && <p role="status">{summary.variation}</p>}
               <button
                 className="advanced-key"
                 disabled={reset.resetting}
@@ -297,7 +302,7 @@ export default function MainTestView() {
             ) : (
               <span aria-hidden="true" className={active ? 'square' : 'play'} />
             )}
-            {handle}
+            <MorphText centered>{handle}</MorphText>
           </button>
         </div>
       </div>

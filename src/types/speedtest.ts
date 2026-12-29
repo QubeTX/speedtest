@@ -33,6 +33,7 @@ export type TestDuration = 'auto' | 15 | 30 | 60 | 120 | 300 | 600;
 export type SpeedUnit = 'auto' | 'Mbps' | 'Kbps' | 'Gbps';
 
 export interface SpeedTestProgress {
+  warmingUp?: boolean;
   step?: { runId: string; pass: number; purpose: 'base' | 'confirm' | 'diagnostic'; direction: 'upload' | 'download'; index: number; count: number };
   runData?: { confirmedBytes: number; budgetBytes: number; byteLimit: number; elapsedMs: number };
   phase: TestPhase;
