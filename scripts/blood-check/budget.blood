@@ -1,0 +1,82 @@
+// Input is a tree of actual V6Provider decisions, one root per scenario.
+// Branch 0 is a small qualifying transfer, 1 exhausts the grant before
+// warm-up, 2 is a refusal. Only the first branch establishes a reading.
+namespace budget
+
+@derive(std.Json)
+struct Decision {
+    label: str, upload: bool, remaining: u64, grant: u64, next: Vec<u64>,
+}
+
+@derive(std.Json)
+struct Schedule {
+    limit: u64, steady: u64, roots: Vec<u64>, rows: Vec<Decision>,
+}
+
+@derive(Copy, Eq, Hash)
+struct State {
+    index: u64, left: u64, down: bool, up: bool,
+}
+
+// Follow a low-cost successful continuation to see which directions can
+// actually run. No provider names, fallback rules or plan copied from TS.
+fn opposite_later(m: Schedule, row: Decision) -> bool {
+    let i = row.next[0]
+    while m.rows[i].next.len() > 0 {
+        if m.rows[i].upload != row.upload { return true }
+        i = m.rows[i].next[0]
+    }
+    false
+}
+
+impl verify.Model<State, u64> for Schedule {
+    fn init(m: Self, mut out: Vec<State>) {
+        for root in m.roots {
+            out.push(State { index: root, left: m.limit, down: false, up: false })
+        }
+    }
+    fn actions(m: Self, s: State, mut out: Vec<u64>) {
+        for choice in 0..m.rows[s.index].next.len() { out.push(choice) }
+    }
+    fn step(m: Self, s: State, choice: u64) -> Option<State> {
+        let row = m.rows[s.index]
+        let spent = if choice == 0 { m.steady } else if choice == 1 { row.grant } else { 0u64 }
+        .Some(State {
+            index: row.next[choice], left: s.left - spent,
+            down: s.down || (choice == 0 && !row.upload),
+            up: s.up || (choice == 0 && row.upload),
+        })
+    }
+    fn check(m: Self, s: State, mut broken: Vec<verify.FailureId>) {
+        let row = m.rows[s.index]
+        if s.left != row.remaining || row.grant > s.left {
+            broken.push(verify.FailureId.invariant(row.label, .Custom("budget accounting")))
+            return
+        }
+        if row.next.len() == 0 { return }
+        let measured = if row.upload { s.down } else { s.up }
+        let protect = !measured && opposite_later(m, row)
+        if !protect && row.grant != s.left {
+            broken.push(verify.FailureId.invariant("${row.label} granted ${row.grant} of ${s.left}", .Custom("unused reservation")))
+        }
+        // Integer arithmetic, including when the available bytes are odd.
+        let expected = if row.upload { s.left / 2 } else { s.left * 3 / 4 }
+        if protect && row.grant != expected {
+            broken.push(verify.FailureId.invariant("${row.label} granted ${row.grant} instead of $expected", .Custom("opposite allowance")))
+        }
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad } {
+    let bytes = std.sys.Stdio.read_all_bytes(16777216)?
+    let input = std.json.decode_bytes<Schedule>(bytes)?
+    let model = verify.spec<Schedule, State, u64>(move input)
+    let found = model.try_explore(.{ name: "SpeedQX" })
+    if found.verdict is .Proved { stats: .Graph { states, edges, depth, .. } } {
+        std.sys.Stdio.write_out("Proved $states $edges $depth\n")?
+    } else if found.verdict is .Violated { detail, witness: .Trace { steps, .. }, .. } {
+        std.sys.Stdio.write_out("Violated $detail via $steps\n")?
+    } else {
+        std.sys.Stdio.write_out("Incomplete exploration\n")?
+    }
+}

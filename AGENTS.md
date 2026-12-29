@@ -1,5 +1,9 @@
 # SpeedQX
 
+## Check the scheduler with Blood
+
+Run `npm run test:blood` after changes to data limits, base passes, fallback providers or measurement eligibility. The [model check](scripts/blood-check/README.md) replays the real scheduler with synthetic receivers. It runs separately in CI and uses a pinned test compiler. Ordinary `npm test` runs the replay without installing Blood. The performance benchmark below is a separate command.
+
 ## Run the Blood benchmark
 
 When asked to **run the Blood benchmark**, follow [the benchmark guide](scripts/blood-benchmark/README.md) and run `npm run benchmark:blood` from the repository root. Use Node 24 and `npm ci` first if dependencies are missing or stale. The command checks the latest official Blood release, installs verified tools in isolation and compares the pinned baseline and current release with TypeScript in three browser engines.
