@@ -12,6 +12,8 @@ function loadSettings(): Settings {
       // for this visit, not a lasting preference inherited from an older run.
       loaded.testProfile = DEFAULT_SETTINGS.testProfile;
       loaded.dataPolicyAccepted = loaded.dataPolicyAccepted === true;
+      // Keep the smallest explicit limit when loading the retired 250 MB preset.
+      if (loaded.maxBytes === 250e6) loaded.maxBytes = 1e9;
       // v4 migrations for settings whose UI no longer exists:
       // - provider picker removed — a stored single-provider mode would silently
       //   constrain the engine with no way to change it back. Force the registry.

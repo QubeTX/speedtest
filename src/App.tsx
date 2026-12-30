@@ -63,12 +63,10 @@ function Site() {
         </Routes>
       </main>
       <footer className="study">
-        <span className="signature">
-          <span className="lockup" aria-label="SHAUGHV" role="img" />
-          © 2026 QubeTX
-        </span>
-        <AppStoreBadge />
+        <span className="lockup" aria-label="SHAUGHV" role="img" />
+        <span>© 2026 QubeTX</span>
         <Link to="/how-it-works">{guide.version}</Link>
+        <AppStoreBadge />
       </footer>
     </>
   );

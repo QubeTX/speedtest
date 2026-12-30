@@ -12,11 +12,15 @@ import { clamp } from '../components/mechanism/transport';
 import silver from '../components/mechanism/dial-silver.svg?raw';
 import graphite from '../components/mechanism/dial-graphite.svg?raw';
 
-const limits = [undefined, 250e6, 1e9, 5e9, 20e9];
+const limits = [undefined, 1e9, 5e9, 20e9];
 const names = limits.map((limit) => (limit ? bytes(limit) : 'Default'));
 const units = ['auto', 'Mbps', 'Kbps', 'Gbps'] as const;
 const finishes = ['System', 'Light', 'Dark'] as const;
-const bounded = (index: number) => Math.round(4 * clamp(index / 4));
+const last = limits.length - 1;
+const degreesPerStep = 240 / last;
+const pixelsPerStep = (370 - 82) / last;
+const position = (index: number) => Math.max(0, Math.min(last, index));
+const bounded = (index: number) => Math.round(position(index));
 function dialAt(e: PointerEvent<HTMLDivElement>) {
   const r = e.currentTarget.getBoundingClientRect(),
     dx = e.clientX - r.left - r.width / 2,
@@ -47,10 +51,11 @@ function Dial({
   const [revision, bump] = useState(0);
   function turn(angle: number, carriage = angle) {
     const node = ref.current!,
-      a = -120 + 60 * angle;
+      a = -120 + degreesPerStep * angle;
     tune.current = angle;
     for (const id of ['#lug', '#grip']) node.querySelector(id)!.setAttribute('transform', 'rotate(' + a + ')');
-    node.querySelector('#carriage')!.setAttribute('transform', 'translate(' + (82 + 72 * carriage) + ' 0)');
+    const x = 82 + pixelsPerStep * carriage;
+    node.querySelector('#carriage')!.setAttribute('transform', 'translate(' + x + ' 0)');
   }
   useLayoutEffect(() => {
     const from = tune.current,
@@ -89,7 +94,7 @@ function Dial({
         const rect = e.currentTarget.getBoundingClientRect(),
           x = ((e.clientX - rect.left) / rect.width) * 620,
           y = ((e.clientY - rect.top) / rect.height) * 216;
-        if (x > 35 && x < 406 && y > 59 && y < 165) change(bounded((x - 82) / 72));
+        if (x > 35 && x < 406 && y > 59 && y < 165) change(bounded((x - 82) / pixelsPerStep));
       }}
     >
       <Panel art={dark ? graphite : silver} />
@@ -99,13 +104,13 @@ function Dial({
         tabIndex={0}
         aria-label="Data limit dial"
         aria-valuemin={0}
-        aria-valuemax={4}
+        aria-valuemax={last}
         aria-valuenow={index}
         aria-valuetext={index ? names[index] : defaultName}
         onKeyDown={(e) => {
           const keys: Record<string, number> = {
             Home: 0,
-            End: 4,
+            End: last,
             ArrowDown: index - 1,
             ArrowLeft: index - 1,
             ArrowUp: index + 1,
@@ -127,7 +132,7 @@ function Dial({
             at: tune.current,
             radial: q.edge > 0.24,
             angle: q.a,
-            turn: 0,
+            turn: tune.current,
             moved: false,
           };
           cancelAnimationFrame(anim.current);
@@ -142,18 +147,21 @@ function Dial({
           const q = dialAt(e);
           if (d.radial && q.edge > 0.08) {
             const delta = ((q.a - d.angle + 540) % 360) - 180;
-            d.turn = Math.max(-d.at * 60, Math.min((4 - d.at) * 60, d.turn + delta));
+            d.turn = position(d.turn + delta / degreesPerStep);
             d.angle = q.a;
           }
-          const next =
-            4 * clamp((d.at + (d.radial ? d.turn / 60 : (dx - dy) / (e.currentTarget.clientWidth * 0.52))) / 4);
+          const next = d.radial ? d.turn : position(d.at + (dx - dy) / (e.currentTarget.clientWidth * 0.52));
           turn(steady ? Math.round(next) : next);
         }}
         onPointerUp={(e) => {
           const d = drag.current;
           if (!d || !e.currentTarget.hasPointerCapture(e.pointerId)) return;
           const q = dialAt(e);
-          const next = d.moved ? bounded(tune.current) : q.edge < 0.14 ? index : bounded((q.a + 120) / 60);
+          const next = d.moved
+            ? bounded(tune.current)
+            : q.edge < 0.14
+              ? index
+              : bounded((q.a + 120) / degreesPerStep);
           drag.current = null;
           change(next);
           bump((n) => n + 1);

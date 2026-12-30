@@ -24,7 +24,9 @@ try {
         ({ reference }) => {
           localStorage.setItem(
             'qubetx-speedtest-settings',
-            JSON.stringify({ dataPolicyAccepted: false, testProfile: 'fast', autoCopyResults: false }),
+            JSON.stringify({
+              dataPolicyAccepted: false, testProfile: 'fast', autoCopyResults: false, maxBytes: 250e6,
+            }),
           );
           const original = window.fetch.bind(window);
           window.fetch = (input, options) => {
@@ -53,6 +55,7 @@ try {
           'Page must not overflow horizontally',
         );
       await fits();
+      assert.equal(await page.locator('.limit b').textContent(), '1 GB');
       await page.screenshot({ path: `${out}/web-${name}-idle.png`, fullPage: true });
       const sharing = page.getByRole('switch', { name: 'Include M-Lab' });
       const dialog = page.getByRole('dialog');
@@ -142,14 +145,21 @@ try {
       await page.getByText('Test stopped', { exact: true }).waitFor();
       await page.getByRole('button', { name: 'new test speed test', exact: true }).click();
       await page.getByRole('link', { name: 'Settings', exact: true }).click();
-      await page.getByRole('button', { name: '250 MB', exact: true }).click();
-      assert.equal(
-        await page.getByRole('button', { name: '250 MB', exact: true }).getAttribute('aria-pressed'),
-        'true',
+      const limits = page.getByRole('group', { name: 'Data limit for next test' });
+      const dial = page.getByRole('slider', { name: 'Data limit dial' });
+      await limits.waitFor();
+      const options = ['Default', '1 GB', '5 GB', '20 GB'];
+      assert.deepEqual(await limits.getByRole('button').allTextContents(), options);
+      assert.deepEqual(
+        await page.locator('#radio text[y="132"]').allTextContents(),
+        options.map((option) => option.toUpperCase()),
       );
+      assert.equal(await dial.getAttribute('aria-valuetext'), '1 GB');
+      await dial.press('End');
+      assert.equal(await dial.getAttribute('aria-valuetext'), '20 GB');
+      await limits.getByRole('button', { name: 'Default' }).click();
       await fits();
       await page.screenshot({ path: `${out}/web-${name}-settings.png`, fullPage: true });
-      const dial = page.getByRole('slider', { name: 'Data limit dial' });
       await dial.press('ArrowRight');
       assert.equal(await dial.getAttribute('aria-valuetext'), '1 GB');
       await page.getByRole('link', { name: 'Method', exact: true }).click();
@@ -161,6 +171,10 @@ try {
       for (const width of [320, 640, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         await fits();
+        const footer = page.locator('footer');
+        const row = await footer.boundingBox();
+        const copyright = await footer.getByText('© 2026 QubeTX', { exact: true }).boundingBox();
+        assert.ok(Math.abs(copyright.x + copyright.width / 2 - (row.x + row.width / 2)) < 1);
       }
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.getByRole('button', { name: 'start speed test', exact: true }).click();
@@ -204,7 +218,8 @@ try {
           'trace inspection',
           'metric dialog and Escape',
           'stop and reset',
-          'data limit selection',
+          'retired limit migration and four dial positions',
+          'centered footer copyright',
           'horizontal fit',
           'reduced motion',
         ],
