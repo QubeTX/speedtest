@@ -7,6 +7,7 @@ import type { icons } from '../presentation/icons';
 import { profiles } from '../presentation/method';
 import { bytes } from '../presentation/readings';
 import { usePanel } from '../components/mechanism/usePanel';
+import AppStoreBadge from '../components/layout/AppStoreBadge';
 import { Panel } from '../components/mechanism/TapeMechanism';
 import { clamp } from '../components/mechanism/transport';
 import silver from '../components/mechanism/dial-silver.svg?raw';
@@ -282,6 +283,7 @@ export default function SettingsView() {
           <p>{network.type}</p>
         </div>
       )}
+      <AppStoreBadge />
     </article>
   );
 }

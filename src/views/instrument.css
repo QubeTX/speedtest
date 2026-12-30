@@ -393,9 +393,6 @@ main {
 .deck .front {
   position: relative;
 }
-.study img {
-  opacity: 0.975;
-}
 .chart input {
   color-scheme: dark;
 }

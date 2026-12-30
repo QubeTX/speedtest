@@ -1,5 +1,4 @@
 import SettingsView from '../views/SettingsView';
-import AppStoreBadge from '../components/layout/AppStoreBadge';
 import { useIsWide } from '../hooks/useResponsive';
 
 export default function SettingsPage() {
@@ -25,7 +24,6 @@ export default function SettingsPage() {
         padding: '0.5rem 0',
         flexShrink: 0,
       }}>
-        <AppStoreBadge />
         <span style={{
           fontSize: '0.55rem',
           letterSpacing: '0.1em',

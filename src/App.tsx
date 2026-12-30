@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route, Link, NavLink, useLocation } from 'react-
 import { SpeedTestProvider, useSpeedTestContext } from './store/SpeedTestContext';
 import { AppearanceProvider, useAppearance } from './presentation/Appearance';
 import { Icon } from './presentation/Controls';
-import AppStoreBadge from './components/layout/AppStoreBadge';
 import MainTestView from './views/MainTestView';
 import SettingsView from './views/SettingsView';
 import TechnicalReportView from './views/TechnicalReportView';
@@ -66,7 +65,6 @@ function Site() {
         <span className="lockup" aria-label="SHAUGHV" role="img" />
         <span>© 2026 QubeTX</span>
         <Link to="/how-it-works">{guide.version}</Link>
-        <AppStoreBadge />
       </footer>
     </>
   );
